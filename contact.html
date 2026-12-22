@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — ReadMint</title>
+  <meta name="description" content="Contact ReadMint by phone (+91 6385531290), email (offldinesh28@gmail.com), or our online inquiry form." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="http://localhost:8080/contact.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <a href="/index.html" class="brand-logo" aria-label="ReadMint Home">
+          <span>Read</span><span class="brand-badge">Mint</span>
+        </a>
+        <div class="header-actions">
+          <a href="/sign-in.html" class="signin-link">Sign in</a>
+          <a href="/write-for-us.html" class="btn btn-primary btn-sm">Write for Us</a>
+          <button class="mobile-menu-toggle" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
+        </div>
+      </div>
+    </div>
+    <nav class="header-nav" aria-label="Primary Navigation">
+      <div class="container header-nav-inner" data-nav-container>
+        <ul class="nav-primary">
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/category.html?cat=technology">Technology</a></li>
+          <li><a href="/category.html?cat=education">Education</a></li>
+          <li><a href="/category.html?cat=business">Business</a></li>
+          <li><a href="/category.html?cat=digital-marketing">Digital Marketing</a></li>
+          <li><a href="/category.html?cat=gaming">Gaming</a></li>
+          <li><a href="/category.html?cat=ai">Software &amp; AI</a></li>
+        </ul>
+        <ul class="nav-utility">
+          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/write-for-us.html">Write for Us</a></li>
+          <li><a href="/contact.html" class="active">Contact Us</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="editorial-page">
+    <div class="container">
+      <span class="eyebrow">Get in Touch</span>
+      <h1 class="editorial-title">Contact Us</h1>
+      <hr class="editorial-rule" />
+
+      <div class="contact-grid">
+        <div class="contact-info-card">
+          <div>
+            <h2 style="margin:0 0 8px; font-size:1.3rem;">Direct Contact Information</h2>
+            <p style="margin:0; color:var(--ink-secondary); font-size:0.95rem;">
+              Reach our editorial desk directly by phone or email for contributor questions, corrections, or partnerships.
+            </p>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">Phone</div>
+              <a href="tel:+916385531290" style="font-size:1.05rem; font-weight:600; color:var(--brand-blue);">+91 6385531290</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div>
+              <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">Email</div>
+              <a href="mailto:offldinesh28@gmail.com" style="font-size:1.05rem; font-weight:600; color:var(--brand-blue);">offldinesh28@gmail.com</a>
+            </div>
+          </div>
+        </div>
+
+        <form data-contact-form class="editor-panel" style="margin-bottom:0;">
+          <h2 style="margin:0 0 18px; font-size:1.3rem;">Send a Message</h2>
+          <div class="form-group">
+            <label for="contact-name" class="form-label">Full Name</label>
+            <input id="contact-name" type="text" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="contact-email" class="form-label">Email Address</label>
+            <input id="contact-email" type="email" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="contact-subject" class="form-label">Subject</label>
+            <input id="contact-subject" type="text" class="form-input" placeholder="Editorial inquiry, feedback, or partnership" required />
+          </div>
+          <div class="form-group">
+            <label for="contact-message" class="form-label">Message</label>
+            <textarea id="contact-message" rows="5" class="form-textarea" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+          <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>&copy; 2026 ReadMint. All rights reserved.</span>
+        <span>
+          <a href="tel:+916385531290">+91 6385531290</a> &middot;
+          <a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Dashboard — ReadMint</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="dash-mobile-bar">
+    <a href="/index.html" class="brand-logo brand-logo--light">
+      <span>Read</span><span class="brand-badge">Mint</span>
+    </a>
+    <button type="button" class="mobile-menu-toggle" data-dash-menu-btn style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">Menu</button>
+  </div>
+
+  <div class="dash-shell">
+    <!-- Left Dark Navy Sidebar (Exact 9 Items) -->
+    <aside class="dash-sidebar" data-dash-sidebar>
+      <div class="dash-sidebar-top">
+        <div class="dash-sidebar-brand">
+          <a href="/index.html" class="brand-logo brand-logo--light">
+            <span>Read</span><span class="brand-badge">Mint</span>
+          </a>
+        </div>
+
+        <nav aria-label="Super Admin Navigation">
+          <div class="dash-nav-label">Super Admin</div>
+          <ul class="dash-nav-list">
+            <li><button type="button" class="dash-nav-item active" data-tab="overview">Overview</button></li>
+            <li>
+              <button type="button" class="dash-nav-item" data-tab="submissions">
+                <span>Blog Submissions</span>
+                <span class="dash-nav-badge" data-badge-pending>0</span>
+              </button>
+            </li>
+            <li><button type="button" class="dash-nav-item" data-tab="published">Published Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="rejected">Rejected Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="contributors">Contributor Management</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="dofollow">DoFollow Link Approvals</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="categories">Categories Management</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="settings">Account Settings</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="dash-sidebar-footer">
+        <div class="dash-user-name" data-admin-name>Super Admin</div>
+        <a href="/index.html" class="dash-footer-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>View website</span>
+        </a>
+        <button type="button" class="dash-footer-link" data-signout-btn>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dash-main">
+      <div class="form-status" data-admin-status role="status" aria-live="polite" style="margin-bottom:20px;"></div>
+
+      <!-- 1. OVERVIEW -->
+      <section data-panel="overview">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Overview</h1>
+            <p class="dash-subtitle">Daily, weekly, and monthly article submission statistics.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-jump-tab="submissions">Review Submissions</button>
+        </div>
+
+        <div class="dash-stat-grid">
+          <div class="dash-stat-card"><div class="dash-stat-label">Submissions Today</div><div class="dash-stat-value" data-stat-daily>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Last 7 Days</div><div class="dash-stat-value" data-stat-weekly>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Last 30 Days</div><div class="dash-stat-value" data-stat-monthly>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Pending Review</div><div class="dash-stat-value" data-stat-pending>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Published Articles</div><div class="dash-stat-value" data-stat-published>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Contributors</div><div class="dash-stat-value" data-stat-contribs>0</div></div>
+        </div>
+
+        <div class="dash-card">
+          <h2 class="dash-card-heading">Recent Submissions</h2>
+          <div class="admin-table-wrap" style="margin-bottom:0;">
+            <table class="admin-table">
+              <thead><tr><th>Title</th><th>Contributor</th><th>Category</th><th>Status</th><th>Submitted</th></tr></thead>
+              <tbody data-overview-recent></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BLOG SUBMISSIONS (FILTER BY DATE, CATEGORY, STATUS + VIEW/EDIT/HISTORY) -->
+      <section data-panel="submissions" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Blog Submissions</h1>
+            <p class="dash-subtitle">Filter, review, edit, approve, reject, and publish submitted articles.</p>
+          </div>
+        </div>
+
+        <div class="dash-card" style="padding:16px 20px;">
+          <div class="form-grid-2" style="grid-template-columns:repeat(3, 1fr);">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="filter-date" class="form-label">Filter by Date</label>
+              <input id="filter-date" type="date" class="form-input" data-filter-date />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="filter-cat" class="form-label">Filter by Category</label>
+              <select id="filter-cat" class="form-select" data-filter-cat></select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="filter-status" class="form-label">Filter by Status</label>
+              <select id="filter-status" class="form-select" data-filter-status>
+                <option value="all">All Statuses</option>
+                <option value="pending_review">Pending Review</option>
+                <option value="approved">Approved</option>
+                <option value="published">Published</option>
+                <option value="rejected">Rejected</option>
+                <option value="draft">Draft</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Article &amp; Contributor</th>
+                <th>Category &amp; Date</th>
+                <th>Status &amp; Feedback</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody data-admin-articles></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. PUBLISHED ARTICLES -->
+      <section data-panel="published" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Published Articles</h1>
+            <p class="dash-subtitle">Live articles visible on ReadMint.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Article</th><th>Contributor</th><th>Category</th><th>Views</th><th>Actions</th></tr></thead>
+            <tbody data-admin-published></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. REJECTED ARTICLES -->
+      <section data-panel="rejected" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Rejected Articles</h1>
+            <p class="dash-subtitle">Articles returned to contributors with editorial feedback.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Article</th><th>Contributor</th><th>Rejection Feedback</th><th>Actions</th></tr></thead>
+            <tbody data-admin-rejected></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. CONTRIBUTOR MANAGEMENT -->
+      <section data-panel="contributors" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Contributor Management</h1>
+            <p class="dash-subtitle">Manage registered contributor accounts and status.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Articles</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody data-admin-contribs></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. DOFOLLOW LINK APPROVALS (1 URL INPUT + SUBMIT + SIDE DOFOLLOW DOMAIN LIST) -->
+      <section data-panel="dofollow" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">DoFollow Link Approvals</h1>
+            <p class="dash-subtitle">Enter an external website URL to upgrade matching links from rel="nofollow" to DoFollow.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="align-items:start;">
+          <div class="dash-card" style="margin-bottom:0;">
+            <form data-dofollow-url-form>
+              <div class="form-group">
+                <label for="dofollow-website-url" class="form-label">Website URL</label>
+                <input id="dofollow-website-url" type="url" class="form-input" placeholder="https://example.com/page" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Submit</button>
+              <div class="form-status" data-dofollow-status role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="dash-card" style="margin-bottom:0;">
+            <h2 class="dash-card-heading">Approved DoFollow Domains</h2>
+            <ul data-dofollow-domain-list style="list-style:none; padding:0; margin:0; display:grid; gap:10px; font-size:0.88rem;"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. CATEGORIES MANAGEMENT -->
+      <section data-panel="categories" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Categories Management</h1>
+            <p class="dash-subtitle">Add, edit, or delete unused blog categories.</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <form data-cat-form class="form-grid-2" style="align-items:end;">
+            <input type="hidden" id="cat-edit-id" />
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cat-name" class="form-label">Category Name</label>
+              <input id="cat-name" type="text" class="form-input" placeholder="e.g. Cybersecurity" required />
+            </div>
+            <div style="display:flex; gap:10px; align-items:end;">
+              <div class="form-group" style="margin-bottom:0; flex:1;">
+                <label for="cat-desc" class="form-label">Description</label>
+                <input id="cat-desc" type="text" class="form-input" placeholder="Short category summary" />
+              </div>
+              <button type="submit" class="btn btn-primary" data-cat-submit-btn>Add Category</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Articles</th><th>Actions</th></tr></thead>
+            <tbody data-admin-cats></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9. ACCOUNT SETTINGS -->
+      <section data-panel="settings" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Account Settings</h1>
+            <p class="dash-subtitle">Update your Super Admin password.</p>
+          </div>
+        </div>
+        <div class="dash-card" style="max-width:520px;">
+          <form data-admin-pw-form>
+            <div class="form-group">
+              <label for="adm-pw-current" class="form-label">Current Password</label>
+              <input id="adm-pw-current" type="password" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label for="adm-pw-new" class="form-label">New Password (minimum 8 characters)</label>
+              <input id="adm-pw-new" type="password" minlength="8" class="form-input" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+            <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Article Full View / Edit / History Modal -->
+  <div class="preview-modal" data-admin-modal>
+    <div class="preview-modal-card">
+      <div class="dash-card-header-flex">
+        <span class="eyebrow" style="margin-bottom:0;">Article Details &amp; History</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close-admin-modal>Close</button>
+      </div>
+      <div data-admin-modal-body></div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const meRes = await apiFetch('/api/auth/me').catch(() => ({ authenticated: false }));
+      if (!meRes.authenticated || meRes.user.role !== 'super_admin') {
+        window.location.href = '/sign-in.html?redirect=/admin.html';
+        return;
+      }
+
+      document.querySelector('[data-admin-name]').textContent = meRes.user.full_name;
+
+      const sidebar = document.querySelector('[data-dash-sidebar]');
+      document.querySelector('[data-dash-menu-btn]').addEventListener('click', () => sidebar.classList.toggle('open'));
+
+      document.querySelector('[data-signout-btn]').addEventListener('click', async () => {
+        await apiFetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/index.html';
+      });
+
+      const navBtns = document.querySelectorAll('.dash-nav-item[data-tab]');
+      const panels = document.querySelectorAll('[data-panel]');
+      function switchTab(tabName) {
+        navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        panels.forEach((p) => { p.style.display = p.dataset.panel === tabName ? 'block' : 'none'; });
+        sidebar.classList.remove('open');
+      }
+      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-jump-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.jumpTab)));
+
+      const statusBox = document.querySelector('[data-admin-status]');
+      function showStatus(msg, isErr = false) {
+        statusBox.textContent = msg;
+        statusBox.className = isErr ? 'form-status error' : 'form-status visible';
+      }
+
+      let cachedData = { articles: [], contributors: [], categories: [], stats: {} };
+
+      function renderFilteredSubmissions() {
+        const dateVal = document.querySelector('[data-filter-date]').value;
+        const catVal = document.querySelector('[data-filter-cat]').value;
+        const statusVal = document.querySelector('[data-filter-status]').value;
+
+        const filtered = cachedData.articles.filter((a) => {
+          const artDate = (a.created_at || '').slice(0, 10);
+          if (dateVal && artDate !== dateVal) return false;
+          if (catVal && catVal !== 'all' && a.category_slug !== catVal) return false;
+          if (statusVal && statusVal !== 'all' && a.status !== statusVal) return false;
+          return true;
+        });
+
+        const tbody = document.querySelector('[data-admin-articles]');
+        tbody.innerHTML = filtered.length
+          ? filtered.map((a) => `
+            <tr>
+              <td>
+                <strong>${escapeHtml(a.title)}</strong>
+                <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:4px;">
+                  ${escapeHtml(a.author_name)} (${escapeHtml(a.author_email)})
+                </div>
+              </td>
+              <td>
+                <div>${escapeHtml(a.category_name || a.category_slug)}</div>
+                <div style="font-size:0.78rem; color:var(--ink-muted);">${escapeHtml((a.created_at || '').slice(0, 10))}</div>
+              </td>
+              <td>
+                <span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status.replace('_', ' '))}</span>
+                <div style="margin-top:8px;">
+                  <input type="text" class="form-input" style="padding:6px 8px; font-size:0.8rem;" placeholder="Feedback / rejection reason..." value="${escapeHtml(a.admin_feedback || '')}" data-feedback-for="${a.id}" />
+                </div>
+              </td>
+              <td>
+                <div class="admin-actions">
+                  <button type="button" class="btn btn-outline btn-sm" data-view-article="${a.id}">View / Edit</button>
+                  <button type="button" class="btn btn-success btn-sm" data-review="published" data-id="${a.id}">Publish</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-review="rejected" data-id="${a.id}">Reject</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="4" style="color:var(--ink-muted);">No submissions match the selected filters.</td></tr>';
+      }
+
+      ['[data-filter-date]', '[data-filter-cat]', '[data-filter-status]'].forEach((sel) => {
+        document.querySelector(sel).addEventListener('change', renderFilteredSubmissions);
+      });
+
+      async function loadOverview() {
+        try {
+          const data = await apiFetch('/api/admin/overview');
+          cachedData = data;
+          const { stats, articles, contributors, categories } = data;
+
+          const pendingCount = articles.filter((a) => a.status === 'pending_review').length;
+          document.querySelector('[data-stat-daily]').textContent = stats.dailyCount || 0;
+          document.querySelector('[data-stat-weekly]').textContent = stats.weeklyCount || 0;
+          document.querySelector('[data-stat-monthly]').textContent = stats.monthlyCount || 0;
+          document.querySelector('[data-stat-pending]').textContent = pendingCount;
+          document.querySelector('[data-stat-published]').textContent = articles.filter((a) => a.status === 'published').length;
+          document.querySelector('[data-stat-contribs]').textContent = contributors.length;
+          document.querySelector('[data-badge-pending]').textContent = pendingCount;
+
+          document.querySelector('[data-filter-cat]').innerHTML =
+            '<option value="all">All Categories</option>' +
+            categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join('');
+
+          document.querySelector('[data-overview-recent]').innerHTML = articles.length
+            ? articles.slice(0, 6).map((a) => `
+              <tr>
+                <td><strong>${escapeHtml(a.title)}</strong></td>
+                <td>${escapeHtml(a.author_name)}</td>
+                <td>${escapeHtml(a.category_name || a.category_slug)}</td>
+                <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status.replace('_', ' '))}</span></td>
+                <td>${escapeHtml((a.created_at || '').slice(0, 10))}</td>
+              </tr>
+            `).join('')
+            : '<tr><td colspan="5" style="color:var(--ink-muted);">No submissions yet.</td></tr>';
+
+          renderFilteredSubmissions();
+
+          // Render side DoFollow Domain List
+          const dfListEl = document.querySelector('[data-dofollow-domain-list]');
+          const logs = data.dofollowLogs || [];
+          dfListEl.innerHTML = logs.length
+            ? logs.map((l) => {
+                let host = l.url;
+                try { host = new URL(l.url).hostname; } catch {}
+                return `<li style="padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-light); border-radius:6px;">
+                  <strong>${escapeHtml(host)}</strong>
+                  <div style="font-size:0.78rem; color:var(--ink-muted); word-break:break-all;">${escapeHtml(l.url)}</div>
+                </li>`;
+              }).join('')
+            : '<li style="color:var(--ink-muted);">No DoFollow domains approved yet.</li>';
+
+          // Published & Rejected tabs
+          const pub = articles.filter((a) => a.status === 'published');
+          document.querySelector('[data-admin-published]').innerHTML = pub.length
+            ? pub.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.author_name)}</td><td>${escapeHtml(a.category_name || a.category_slug)}</td><td>${a.views || 0}</td><td><div class="admin-actions"><a href="/blog/${encodeURIComponent(a.slug)}" target="_blank" class="btn btn-outline btn-sm">View Live</a><button type="button" class="btn btn-outline btn-sm" data-view-article="${a.id}">Edit</button></div></td></tr>`).join('')
+            : '<tr><td colspan="5" style="color:var(--ink-muted);">No published articles yet.</td></tr>';
+
+          const rej = articles.filter((a) => a.status === 'rejected');
+          document.querySelector('[data-admin-rejected]').innerHTML = rej.length
+            ? rej.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.author_name)}</td><td>${escapeHtml(a.admin_feedback || '—')}</td><td><button type="button" class="btn btn-outline btn-sm" data-view-article="${a.id}">View</button></td></tr>`).join('')
+            : '<tr><td colspan="4" style="color:var(--ink-muted);">No rejected articles.</td></tr>';
+
+          // Contributors
+          document.querySelector('[data-admin-contribs]').innerHTML = contributors.length
+            ? contributors.map((c) => `
+              <tr>
+                <td><strong>${escapeHtml(c.full_name)}</strong></td>
+                <td>${escapeHtml(c.email)}</td>
+                <td>${c.email_verified ? 'Verified' : 'Unverified'}</td>
+                <td>${c.article_count || 0}</td>
+                <td><span class="badge ${c.status === 'active' ? 'badge-published' : 'badge-rejected'}">${escapeHtml(c.status)}</span></td>
+                <td><button type="button" class="btn btn-outline btn-sm" data-contrib-toggle="${c.id}" data-next="${c.status === 'active' ? 'suspended' : 'active'}">${c.status === 'active' ? 'Suspend' : 'Activate'}</button></td>
+              </tr>
+            `).join('')
+            : '<tr><td colspan="6" style="color:var(--ink-muted);">No registered contributors yet.</td></tr>';
+
+          // Categories
+          document.querySelector('[data-admin-cats]').innerHTML = categories.map((cat) => `
+            <tr>
+              <td><strong>${escapeHtml(cat.name)}</strong></td>
+              <td><code>${escapeHtml(cat.slug)}</code></td>
+              <td>${escapeHtml(cat.description)}</td>
+              <td>${cat.article_count || 0}</td>
+              <td>
+                <div class="admin-actions">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-cat="${cat.id}" data-name="${escapeHtml(cat.name)}" data-desc="${escapeHtml(cat.description)}">Edit</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-del-cat="${cat.id}" ${cat.article_count > 0 ? 'disabled title="Category has articles"' : ''}>Delete</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        } catch (err) {
+          if (err.status === 401 || err.status === 403) {
+            window.location.href = '/sign-in.html?redirect=/admin.html';
+            return;
+          }
+          showStatus(err.message, true);
+        }
+      }
+
+      // Simplified DoFollow Link Approvals (1 URL input + 1 Submit button)
+      const dfForm = document.querySelector('[data-dofollow-url-form]');
+      dfForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = dfForm.querySelector('[data-dofollow-status]');
+        st.className = 'form-status';
+        try {
+          const res = await apiFetch('/api/admin/dofollow-by-url', {
+            method: 'POST',
+            body: JSON.stringify({ url: document.getElementById('dofollow-website-url').value })
+          });
+          st.textContent = res.message;
+          st.className = 'form-status visible';
+          dfForm.reset();
+          await loadOverview();
+        } catch (err) {
+          st.textContent = err.message;
+          st.className = 'form-status error';
+        }
+      });
+
+      // Modal for viewing full article, editing title/excerpt, and viewing history
+      const modal = document.querySelector('[data-admin-modal]');
+      const modalBody = document.querySelector('[data-admin-modal-body]');
+      document.querySelector('[data-close-admin-modal]').addEventListener('click', () => modal.classList.remove('open'));
+
+      document.querySelector('main').addEventListener('click', async (e) => {
+        const viewBtn = e.target.closest('[data-view-article]');
+        if (viewBtn) {
+          const id = viewBtn.dataset.viewArticle;
+          const { article, history } = await apiFetch(`/api/admin/articles/${id}`);
+          modalBody.innerHTML = `
+            <h2 style="margin:10px 0 6px;">${escapeHtml(article.title)}</h2>
+            <p style="font-size:0.85rem; color:var(--ink-muted); margin:0 0 16px;">
+              By ${escapeHtml(article.author_name)} (${escapeHtml(article.author_email)}) &middot; ${escapeHtml(article.category_name || article.category_slug)}
+            </p>
+            <form data-modal-edit-form data-id="${article.id}" style="margin-bottom:20px; padding:16px; background:var(--bg-subtle); border-radius:8px;">
+              <div class="form-group">
+                <label class="form-label">Edit Title</label>
+                <input type="text" class="form-input" name="title" value="${escapeHtml(article.title)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Edit Excerpt</label>
+                <textarea rows="2" class="form-textarea" name="excerpt" required>${escapeHtml(article.excerpt)}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save &amp; Publish</button>
+            </form>
+            <div class="editorial-prose" style="border-top:1px solid var(--border-light); padding-top:16px;">
+              ${article.content_html}
+            </div>
+            <h3 style="margin-top:24px;">Submission History</h3>
+            <ul style="font-size:0.84rem; color:var(--ink-secondary);">
+              ${history.map((h) => `<li><strong>${escapeHtml(h.action)}</strong> (${escapeHtml(h.actor_role)}) &mdash; ${escapeHtml(h.created_at)} ${h.notes ? `(${escapeHtml(h.notes)})` : ''}</li>`).join('')}
+            </ul>
+          `;
+          modal.classList.add('open');
+          modalBody.querySelector('[data-modal-edit-form]').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const fd = new FormData(ev.target);
+            const res = await apiFetch(`/api/admin/articles/${article.id}/review`, {
+              method: 'POST',
+              body: JSON.stringify({ status: 'published', title: fd.get('title'), excerpt: fd.get('excerpt') })
+            });
+            showStatus(res.message);
+            modal.classList.remove('open');
+            await loadOverview();
+          });
+          return;
+        }
+
+        const revBtn = e.target.closest('[data-review]');
+        if (revBtn) {
+          const id = revBtn.dataset.id;
+          const feedbackInput = document.querySelector(`[data-feedback-for="${id}"]`);
+          const res = await apiFetch(`/api/admin/articles/${id}/review`, {
+            method: 'POST',
+            body: JSON.stringify({ status: revBtn.dataset.review, feedback: feedbackInput ? feedbackInput.value : '' })
+          });
+          showStatus(res.message);
+          await loadOverview();
+          return;
+        }
+
+        const cBtn = e.target.closest('[data-contrib-toggle]');
+        if (cBtn) {
+          const res = await apiFetch(`/api/admin/contributors/${cBtn.dataset.contribToggle}/status`, {
+            method: 'POST',
+            body: JSON.stringify({ status: cBtn.dataset.next })
+          });
+          showStatus(res.message);
+          await loadOverview();
+          return;
+        }
+
+        const editCatBtn = e.target.closest('[data-edit-cat]');
+        if (editCatBtn) {
+          document.getElementById('cat-edit-id').value = editCatBtn.dataset.editCat;
+          document.getElementById('cat-name').value = editCatBtn.dataset.name;
+          document.getElementById('cat-desc').value = editCatBtn.dataset.desc;
+          document.querySelector('[data-cat-submit-btn]').textContent = 'Update Category';
+          return;
+        }
+
+        const dBtn = e.target.closest('[data-del-cat]');
+        if (dBtn && !dBtn.disabled) {
+          try {
+            const res = await apiFetch(`/api/admin/categories/${dBtn.dataset.delCat}`, { method: 'DELETE' });
+            showStatus(res.message);
+            await loadOverview();
+          } catch (err) {
+            showStatus(err.message, true);
+          }
+        }
+      });
+
+      document.querySelector('[data-cat-form]').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('cat-edit-id').value;
+        const payload = {
+          name: document.getElementById('cat-name').value,
+          description: document.getElementById('cat-desc').value
+        };
+        try {
+          const res = editId
+            ? await apiFetch(`/api/admin/categories/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await apiFetch('/api/admin/categories', { method: 'POST', body: JSON.stringify(payload) });
+          showStatus(res.message);
+          e.target.reset();
+          document.getElementById('cat-edit-id').value = '';
+          document.querySelector('[data-cat-submit-btn]').textContent = 'Add Category';
+          await loadOverview();
+        } catch (err) {
+          showStatus(err.message, true);
+        }
+      });
+
+      const admPwForm = document.querySelector('[data-admin-pw-form]');
+      admPwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = admPwForm.querySelector('[data-form-status]');
+        try {
+          const res = await apiFetch('/api/auth/password', {
+            method: 'PUT',
+            body: JSON.stringify({
+              current_password: document.getElementById('adm-pw-current').value,
+              new_password: document.getElementById('adm-pw-new').value
+            })
+          });
+          st.textContent = res.message;
+          st.className = 'form-status visible';
+          admPwForm.reset();
+        } catch (err) {
+          st.textContent = err.message;
+          st.className = 'form-status error';
+        }
+      });
+
+      await loadOverview();
+    });
+  </script>
+</body>
+</html>

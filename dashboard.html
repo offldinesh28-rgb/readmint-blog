@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Author Dashboard — ReadMint</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Mobile Top Bar -->
+  <div class="dash-mobile-bar">
+    <a href="/index.html" class="brand-logo brand-logo--light">
+      <span>Read</span><span class="brand-badge">Mint</span>
+    </a>
+    <button type="button" class="mobile-menu-toggle" data-dash-menu-btn style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">Menu</button>
+  </div>
+
+  <div class="dash-shell">
+    <!-- Left Dark Navy Sidebar -->
+    <aside class="dash-sidebar" data-dash-sidebar>
+      <div class="dash-sidebar-top">
+        <div class="dash-sidebar-brand">
+          <a href="/index.html" class="brand-logo brand-logo--light">
+            <span>Read</span><span class="brand-badge">Mint</span>
+          </a>
+        </div>
+
+        <nav aria-label="Author Dashboard Navigation">
+          <div class="dash-nav-label">Author Dashboard</div>
+          <ul class="dash-nav-list">
+            <li><button type="button" class="dash-nav-item active" data-tab="overview">Overview</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="editor">Submit New Article</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="submissions">My Submissions</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="published">Published Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="rejected">Rejected Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="profile">My Profile</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="settings">Account Settings</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="dash-sidebar-footer">
+        <div class="dash-user-name" data-contrib-name>Contributor</div>
+        <a href="/index.html" class="dash-footer-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>View website</span>
+        </a>
+        <button type="button" class="dash-footer-link" data-signout-btn>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="dash-main">
+      <div class="form-status" data-dash-banner role="status" aria-live="polite" style="margin-bottom:20px;"></div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section data-panel="overview">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Overview</h1>
+            <p class="dash-subtitle">Your submissions at a glance.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-go-editor>Submit New Article</button>
+        </div>
+
+        <div class="dash-stat-grid">
+          <div class="dash-stat-card"><div class="dash-stat-label">Total Submitted Articles</div><div class="dash-stat-value" data-stat-total>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Pending Articles</div><div class="dash-stat-value" data-stat-pending>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Approved Articles</div><div class="dash-stat-value" data-stat-approved>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Published Articles</div><div class="dash-stat-value" data-stat-published>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Rejected Articles</div><div class="dash-stat-value" data-stat-rejected>0</div></div>
+          <div class="dash-stat-card"><div class="dash-stat-label">Total Article Views</div><div class="dash-stat-value" data-stat-views>0</div></div>
+        </div>
+
+        <div class="dash-card">
+          <h2 class="dash-card-heading">Recently Updated</h2>
+          <div data-recent-list></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SUBMIT NEW ARTICLE (2-COLUMN EDITORIAL WORKSPACE) -->
+      <section data-panel="editor" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title" data-editor-heading>Submit New Article</h1>
+            <p class="dash-subtitle">Original articles of at least 800 words, with a featured image, SEO details and three or more FAQs.</p>
+          </div>
+        </div>
+
+        <form data-article-form>
+          <input type="hidden" id="art-edit-id" />
+          <div class="editor-2col">
+            <!-- Left Main Column -->
+            <div class="editor-col-main">
+              <!-- ARTICLE -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">Article</h2>
+                <div class="form-group">
+                  <label for="art-title" class="form-label">Article title</label>
+                  <input id="art-title" type="text" class="form-input" placeholder="A clear, specific headline" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="art-excerpt" class="form-label">Article excerpt</label>
+                  <textarea id="art-excerpt" rows="3" maxlength="300" class="form-textarea" placeholder="One or two sentences that summarise the article." required></textarea>
+                  <div class="field-hint"><span data-excerpt-count>0</span>/300 characters</div>
+                </div>
+              </div>
+
+              <!-- ARTICLE CONTENT -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <div class="dash-card-header-flex">
+                  <h2 class="dash-card-heading">Article Content</h2>
+                  <span data-word-counter class="counter-warn">0 / 800 words &middot; 800 more needed</span>
+                </div>
+                <div class="editor-toolbar" role="toolbar" aria-label="Formatting tools">
+                  <button type="button" class="editor-tool-btn" data-cmd="bold"><strong>B</strong></button>
+                  <button type="button" class="editor-tool-btn" data-cmd="italic"><em>I</em></button>
+                  <button type="button" class="editor-tool-btn" data-cmd="underline"><u>U</u></button>
+                  <button type="button" class="editor-tool-btn" data-cmd="strikeThrough"><s>S</s></button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H1">H1</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H2">H2</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H3">H3</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="P">&para;</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="insertUnorderedList">&bull; List</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="insertOrderedList">1. List</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE">&ldquo;&rdquo;</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="justifyLeft">Left</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="justifyCenter">Center</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="justifyRight">Right</button>
+                  <button type="button" class="editor-tool-btn" data-add-link>Link</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="unlink">Unlink</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="insertHorizontalRule">&mdash;</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="undo">Undo</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="redo">Redo</button>
+                </div>
+                <div id="art-editor" class="editor-area" style="min-height:320px;" contenteditable="true" aria-label="Article content editor"></div>
+                <div class="field-hint">
+                  External links are published with <code>rel="nofollow"</code> on free submissions. Estimated reading time: <span data-read-time>1</span> min.
+                </div>
+              </div>
+
+              <!-- FAQS (MINIMUM 3) -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <div class="dash-card-header-flex">
+                  <h2 class="dash-card-heading">FAQs (Minimum 3)</h2>
+                  <button type="button" class="btn btn-outline btn-sm" data-add-faq>+ Add FAQ</button>
+                </div>
+                <div data-faq-list></div>
+              </div>
+
+              <!-- SEO -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">SEO</h2>
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label for="art-meta-title" class="form-label">Meta title</label>
+                    <span data-meta-title-count class="counter-warn">0 characters (minimum 10)</span>
+                  </div>
+                  <input id="art-meta-title" type="text" class="form-input" placeholder="Search title" />
+                  <div class="field-hint">Aim for 50&ndash;60 characters so the title is not cut off in search results.</div>
+                </div>
+
+                <div class="form-group">
+                  <div class="form-label-row">
+                    <label for="art-meta-desc" class="form-label">Meta description</label>
+                    <span data-meta-desc-count class="counter-warn">0 characters (minimum 60)</span>
+                  </div>
+                  <textarea id="art-meta-desc" rows="3" class="form-textarea" placeholder="Concise summary for search engines"></textarea>
+                  <div class="field-hint">Aim for 140&ndash;160 characters that describe the article honestly.</div>
+                </div>
+
+                <div class="form-group">
+                  <label for="art-slug" class="form-label">Custom URL slug</label>
+                  <input id="art-slug" type="text" class="form-input" placeholder="your-article-url" />
+                </div>
+
+                <div class="search-preview-box">
+                  <div class="dash-card-heading" style="margin-bottom:6px; font-size:0.7rem;">Search Preview</div>
+                  <div style="font-size:0.84rem; font-weight:600;">readmint.com</div>
+                  <div class="search-preview-url" data-preview-url>https://readmint.com &rsaquo; blog &rsaquo; your-article-url</div>
+                  <div class="search-preview-title" data-preview-title>Your meta title appears here</div>
+                  <p class="search-preview-desc" data-preview-desc>Your meta description appears here. Write 140&ndash;160 characters that tell searchers what they will learn.</p>
+                </div>
+
+                <details style="margin-top:16px; font-size:0.86rem;">
+                  <summary style="cursor:pointer; font-weight:600; color:var(--ink-primary);">Social sharing and canonical URL (optional)</summary>
+                  <div class="form-group" style="margin-top:12px; margin-bottom:0;">
+                    <label for="art-canonical" class="form-label">Canonical URL</label>
+                    <input id="art-canonical" type="url" class="form-input" placeholder="https://readmint.com/blog/your-article-url" />
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Right Sidebar Column -->
+            <div class="editor-col-side">
+              <!-- PUBLISH -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">Publish</h2>
+                <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.82rem; color:var(--ink-primary); cursor:pointer; margin-bottom:10px;">
+                  <input id="art-original-confirm" type="checkbox" style="margin-top:3px;" />
+                  <span>I confirm this article is my original work, has not been published elsewhere, and will not be republished on another site after publication on ReadMint.</span>
+                </label>
+                <p class="field-hint" style="margin-bottom:14px;">
+                  Required for submissions and resubmissions, not draft saves. Editors may reject copied content or suspend accounts after review.
+                </p>
+                <div style="display:grid; gap:8px;">
+                  <button type="submit" class="btn btn-primary" style="width:100%;">Submit for review</button>
+                  <button type="button" class="btn btn-outline" style="width:100%;" data-save-draft>Save as Draft</button>
+                  <button type="button" class="btn btn-outline" style="width:100%;" data-preview-article>Preview Article</button>
+                </div>
+                <p class="field-hint" style="margin-top:12px;">
+                  Articles need at least 800 words before they can be submitted. Drafts can be saved at any length.
+                </p>
+                <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+              </div>
+
+              <!-- CATEGORY -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">Category</h2>
+                <select id="art-category" class="form-select" required></select>
+              </div>
+
+              <!-- FEATURED IMAGE -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">Featured Image</h2>
+                <label for="art-image-file" class="upload-dropzone">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin:0 auto 8px; color:var(--ink-muted);" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                  <div style="font-size:0.86rem; font-weight:600; color:var(--ink-primary);">Upload featured image</div>
+                  <div style="font-size:0.76rem; color:var(--ink-muted); margin-top:4px;">JPG, PNG, WebP or GIF &middot; up to 3 MB</div>
+                  <input id="art-image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" />
+                </label>
+                <input type="hidden" id="art-image-url" />
+                <div data-image-preview style="margin-bottom:12px; font-size:0.8rem; color:var(--ink-muted);"></div>
+
+                <div class="form-group">
+                  <label for="art-image-alt" class="form-label">Alt text</label>
+                  <input id="art-image-alt" type="text" class="form-input" placeholder="Describe what the image shows" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="art-image-caption" class="form-label">Caption (optional)</label>
+                  <input id="art-image-caption" type="text" class="form-input" placeholder="Photo credit or short caption" />
+                </div>
+              </div>
+
+              <!-- SUBMISSION PLAN -->
+              <div class="dash-card" style="margin-bottom:0;">
+                <h2 class="dash-card-heading">Submission Guidelines</h2>
+                <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0;">
+                  All external links are published with <code>rel="nofollow"</code> by default. Editorial approval is required before publication.
+                </p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Article Preview Modal -->
+      <div class="preview-modal" data-preview-modal>
+        <div class="preview-modal-card">
+          <div class="dash-card-header-flex">
+            <span class="eyebrow" style="margin-bottom:0;">Article Preview</span>
+            <button type="button" class="btn btn-outline btn-sm" data-close-preview>Close</button>
+          </div>
+          <div data-preview-body class="editorial-prose"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MY SUBMISSIONS -->
+      <section data-panel="submissions" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">My Submissions</h1>
+            <p class="dash-subtitle">All drafts, pending reviews, and submission history.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-go-editor>Submit New Article</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Article</th><th>Category</th><th>Status</th><th>Feedback</th><th>Actions</th></tr></thead>
+            <tbody data-tbody-all></tbody>
+          </table>
+        </div>
+        <div class="dash-card">
+          <h2 class="dash-card-heading">Submission History</h2>
+          <div class="admin-table-wrap" style="margin-bottom:0; border:none;">
+            <table class="admin-table">
+              <thead><tr><th>Article</th><th>Activity</th><th>Notes</th><th>Date</th></tr></thead>
+              <tbody data-history-tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PUBLISHED ARTICLES -->
+      <section data-panel="published" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Published Articles</h1>
+            <p class="dash-subtitle">Your live articles on ReadMint.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Article</th><th>Category</th><th>Views</th><th>Published</th><th>Action</th></tr></thead>
+            <tbody data-tbody-published></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: REJECTED ARTICLES -->
+      <section data-panel="rejected" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Rejected Articles</h1>
+            <p class="dash-subtitle">Review editor feedback, revise, and resubmit.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Article</th><th>Category</th><th>Editor Feedback</th><th>Action</th></tr></thead>
+            <tbody data-tbody-rejected></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 6: MY PROFILE -->
+      <section data-panel="profile" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">My Profile</h1>
+            <p class="dash-subtitle">Manage your public contributor name, username, photo, email, and about bio.</p>
+          </div>
+          <a href="/author.html" target="_blank" class="btn btn-outline" data-view-public-profile>View Public Profile</a>
+        </div>
+        <div class="dash-card" style="max-width:620px;">
+          <form data-profile-form>
+            <div class="form-group">
+              <label for="prof-avatar-file" class="form-label">Profile Photo</label>
+              <div style="display:flex; align-items:center; gap:14px;">
+                <img data-prof-avatar-preview src="" alt="Profile preview" style="width:56px; height:56px; border-radius:50%; object-fit:cover; background:var(--bg-surface); display:none;" />
+                <input id="prof-avatar-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="form-input" />
+                <input type="hidden" id="prof-avatar-url" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prof-name" class="form-label">Full Name</label>
+                <input id="prof-name" type="text" class="form-input" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-username" class="form-label">Username</label>
+                <input id="prof-username" type="text" class="form-input" placeholder="e.g. dinesh-kumar" required />
+                <div class="field-hint">Public URL: <code data-prof-url-preview>/author/username</code></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prof-email" class="form-label">Email Address</label>
+              <input id="prof-email" type="email" class="form-input" disabled />
+            </div>
+            <div class="form-group">
+              <label for="prof-bio" class="form-label">About / Author Bio</label>
+              <textarea id="prof-bio" rows="4" class="form-textarea" placeholder="Tell readers about your background and expertise..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+            <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 7: ACCOUNT SETTINGS -->
+      <section data-panel="settings" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Account Settings</h1>
+            <p class="dash-subtitle">Update your account password.</p>
+          </div>
+        </div>
+        <div class="dash-card" style="max-width:520px;">
+          <form data-password-form>
+            <div class="form-group">
+              <label for="pw-current" class="form-label">Current Password</label>
+              <input id="pw-current" type="password" class="form-input" required />
+            </div>
+            <div class="form-group">
+              <label for="pw-new" class="form-label">New Password (minimum 8 characters)</label>
+              <input id="pw-new" type="password" minlength="8" class="form-input" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+            <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const meRes = await apiFetch('/api/auth/me').catch(() => ({ authenticated: false }));
+      if (!meRes.authenticated) {
+        window.location.href = '/sign-in.html?redirect=/dashboard.html';
+        return;
+      }
+
+      const user = meRes.user;
+      document.querySelectorAll('[data-contrib-name]').forEach((el) => { el.textContent = user.full_name; });
+      document.getElementById('prof-name').value = user.full_name;
+      document.getElementById('prof-username').value = user.username || '';
+      document.getElementById('prof-email').value = user.email;
+      document.getElementById('prof-bio').value = user.bio || '';
+      document.getElementById('prof-avatar-url').value = user.avatar_url || '';
+      const pubProfBtn = document.querySelector('[data-view-public-profile]');
+      const profUrlPreview = document.querySelector('[data-prof-url-preview]');
+      function syncProfLink(uname) {
+        const clean = uname || 'author';
+        pubProfBtn.href = `/author/${encodeURIComponent(clean)}`;
+        profUrlPreview.textContent = `/author/${clean}`;
+      }
+      syncProfLink(user.username);
+      document.getElementById('prof-username').addEventListener('input', (e) => syncProfLink(e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-')));
+      if (user.avatar_url) {
+        const av = document.querySelector('[data-prof-avatar-preview]');
+        av.src = user.avatar_url;
+        av.style.display = 'block';
+      }
+
+      document.getElementById('prof-avatar-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const up = await apiFetch('/api/upload', { method: 'POST', body: JSON.stringify({ dataUrl: reader.result }) });
+            document.getElementById('prof-avatar-url').value = up.url;
+            const av = document.querySelector('[data-prof-avatar-preview]');
+            av.src = up.url;
+            av.style.display = 'block';
+          } catch {}
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Mobile sidebar toggle
+      const sidebar = document.querySelector('[data-dash-sidebar]');
+      document.querySelector('[data-dash-menu-btn]').addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+      });
+
+      // Sign out
+      document.querySelector('[data-signout-btn]').addEventListener('click', async () => {
+        await apiFetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/index.html';
+      });
+
+      // Tab switching
+      const navBtns = document.querySelectorAll('.dash-nav-item[data-tab]');
+      const panels = document.querySelectorAll('[data-panel]');
+      function switchTab(tabName) {
+        navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        panels.forEach((p) => { p.style.display = p.dataset.panel === tabName ? 'block' : 'none'; });
+        sidebar.classList.remove('open');
+      }
+      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      const banner = document.querySelector('[data-dash-banner]');
+      if (new URLSearchParams(window.location.search).get('error') === 'access_denied') {
+        banner.textContent = 'Access denied: That area is restricted to authorized administrators.';
+        banner.className = 'form-status error';
+      }
+
+      // Categories
+      const { categories } = await apiFetch('/api/categories');
+      document.getElementById('art-category').innerHTML = categories
+        .map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`)
+        .join('');
+
+      // Editor setup
+      const form = document.querySelector('[data-article-form]');
+      const editorArea = document.getElementById('art-editor');
+      const faqListEl = document.querySelector('[data-faq-list]');
+
+      function renderFaqInputs(faqs) {
+        const list = faqs && faqs.length >= 3 ? faqs : [
+          { question: '', answer: '' },
+          { question: '', answer: '' },
+          { question: '', answer: '' }
+        ];
+        faqListEl.innerHTML = '';
+        list.forEach((item, idx) => addFaqRow(item.question, item.answer, idx + 1));
+      }
+
+      function addFaqRow(q = '', a = '', num = null) {
+        const count = num || faqListEl.children.length + 1;
+        const div = document.createElement('div');
+        div.className = 'faq-editor-item';
+        div.innerHTML = `
+          <div class="faq-editor-head">
+            <label class="form-label" style="margin:0;">Question ${count}</label>
+            <button type="button" class="faq-remove-btn" title="Remove FAQ">&times; Remove</button>
+          </div>
+          <input type="text" class="form-input" data-faq-q value="${escapeHtml(q)}" placeholder="Enter a reader question" style="margin-bottom:8px;" />
+          <label class="form-label">Answer ${count}</label>
+          <textarea rows="2" class="form-textarea" data-faq-a placeholder="Write a clear, helpful answer">${escapeHtml(a)}</textarea>
+        `;
+        div.querySelector('.faq-remove-btn').addEventListener('click', () => {
+          if (faqListEl.children.length > 3) div.remove();
+        });
+        faqListEl.appendChild(div);
+      }
+
+      document.querySelector('[data-add-faq]').addEventListener('click', () => addFaqRow());
+
+      function updateLiveCounters() {
+        const excerpt = document.getElementById('art-excerpt').value;
+        document.querySelector('[data-excerpt-count]').textContent = excerpt.length;
+
+        const words = editorArea.innerText.trim().split(/\s+/).filter(Boolean).length;
+        const wcEl = document.querySelector('[data-word-counter]');
+        if (words >= 800) {
+          wcEl.textContent = `${words} / 800 words · Ready to submit`;
+          wcEl.className = 'counter-ok';
+        } else {
+          wcEl.textContent = `${words} / 800 words · ${800 - words} more needed`;
+          wcEl.className = 'counter-warn';
+        }
+        document.querySelector('[data-read-time]').textContent = Math.max(1, Math.ceil(words / 200));
+
+        const mt = document.getElementById('art-meta-title').value;
+        const mtEl = document.querySelector('[data-meta-title-count]');
+        mtEl.textContent = `${mt.length} characters (minimum 10)`;
+        mtEl.className = mt.length >= 10 ? 'counter-ok' : 'counter-warn';
+
+        const md = document.getElementById('art-meta-desc').value;
+        const mdEl = document.querySelector('[data-meta-desc-count]');
+        mdEl.textContent = `${md.length} characters (minimum 60)`;
+        mdEl.className = md.length >= 60 ? 'counter-ok' : 'counter-warn';
+
+        const slug = document.getElementById('art-slug').value.trim() || 'your-article-url';
+        document.querySelector('[data-preview-url]').innerHTML = `https://readmint.com &rsaquo; blog &rsaquo; ${escapeHtml(slug)}`;
+        document.querySelector('[data-preview-title]').textContent = mt.trim() || 'Your meta title appears here';
+        document.querySelector('[data-preview-desc]').textContent = md.trim() || 'Your meta description appears here. Write 140–160 characters that tell searchers what they will learn.';
+      }
+
+      ['art-excerpt', 'art-meta-title', 'art-meta-desc', 'art-slug'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateLiveCounters);
+      });
+      editorArea.addEventListener('input', updateLiveCounters);
+
+      function openFreshEditor() {
+        form.reset();
+        document.getElementById('art-edit-id').value = '';
+        document.getElementById('art-image-url').value = '';
+        document.querySelector('[data-image-preview]').textContent = '';
+        document.querySelector('[data-editor-heading]').textContent = 'Submit New Article';
+        editorArea.innerHTML = '<p>Write your article here...</p>';
+        renderFaqInputs([]);
+        updateLiveCounters();
+        switchTab('editor');
+      }
+      document.querySelectorAll('[data-go-editor]').forEach((b) => b.addEventListener('click', openFreshEditor));
+
+      // Preview Modal
+      const previewModal = document.querySelector('[data-preview-modal]');
+      document.querySelector('[data-preview-article]').addEventListener('click', () => {
+        const title = document.getElementById('art-title').value || 'Untitled Article';
+        const imgUrl = document.getElementById('art-image-url').value;
+        const faqs = collectFaqs();
+        document.querySelector('[data-preview-body]').innerHTML = `
+          <h1>${escapeHtml(title)}</h1>
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="" style="border-radius:8px; margin:16px 0; max-height:360px; width:100%; object-fit:cover;" />` : ''}
+          <div>${editorArea.innerHTML}</div>
+          ${faqs.length ? `<h2>Frequently Asked Questions</h2>` + faqs.map((f) => `<div class="faq-item"><h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p></div>`).join('') : ''}
+        `;
+        previewModal.classList.add('open');
+      });
+      document.querySelector('[data-close-preview]').addEventListener('click', () => previewModal.classList.remove('open'));
+
+      document.querySelectorAll('.editor-tool-btn[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.execCommand(btn.dataset.cmd, false, btn.dataset.val || null);
+          editorArea.focus();
+          updateLiveCounters();
+        });
+      });
+
+      document.querySelector('[data-add-link]').addEventListener('click', () => {
+        const url = window.prompt('Enter full URL (https://...):', 'https://');
+        if (url) document.execCommand('createLink', false, url);
+      });
+
+      document.getElementById('art-image-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const preview = document.querySelector('[data-image-preview]');
+          preview.textContent = 'Uploading image...';
+          try {
+            const up = await apiFetch('/api/upload', { method: 'POST', body: JSON.stringify({ dataUrl: reader.result }) });
+            document.getElementById('art-image-url').value = up.url;
+            preview.innerHTML = `<img src="${escapeHtml(up.url)}" alt="Preview" style="border-radius:6px; max-height:140px; width:100%; object-fit:cover;" />`;
+          } catch (err) {
+            preview.textContent = err.message;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function collectFaqs() {
+        return Array.from(faqListEl.querySelectorAll('.faq-editor-item')).map((row) => ({
+          question: row.querySelector('[data-faq-q]').value.trim(),
+          answer: row.querySelector('[data-faq-a]').value.trim()
+        })).filter((f) => f.question && f.answer);
+      }
+
+      async function saveOrSubmit(action) {
+        const statusEl = form.querySelector('[data-form-status]');
+        statusEl.className = 'form-status';
+        const editId = document.getElementById('art-edit-id').value;
+        const payload = {
+          title: document.getElementById('art-title').value,
+          category_slug: document.getElementById('art-category').value,
+          featured_image: document.getElementById('art-image-url').value,
+          image_alt: document.getElementById('art-image-alt').value,
+          image_caption: document.getElementById('art-image-caption').value,
+          excerpt: document.getElementById('art-excerpt').value,
+          content_html: editorArea.innerHTML,
+          faqs: collectFaqs(),
+          meta_title: document.getElementById('art-meta-title').value,
+          meta_description: document.getElementById('art-meta-desc').value,
+          slug: document.getElementById('art-slug').value,
+          canonical_url: document.getElementById('art-canonical').value,
+          original_confirmed: document.getElementById('art-original-confirm').checked,
+          dofollow_requested: false,
+          action
+        };
+        try {
+          const res = editId
+            ? await apiFetch(`/api/contributor/articles/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await apiFetch('/api/contributor/articles', { method: 'POST', body: JSON.stringify(payload) });
+          statusEl.textContent = res.message;
+          statusEl.className = 'form-status visible';
+          await loadDashboard();
+          setTimeout(() => switchTab('submissions'), 800);
+        } catch (err) {
+          statusEl.textContent = err.message;
+          statusEl.className = 'form-status error';
+        }
+      }
+
+      document.querySelector('[data-save-draft]').addEventListener('click', () => saveOrSubmit('draft'));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveOrSubmit('submit');
+      });
+
+      let cachedArticles = [];
+      async function loadDashboard() {
+        const { articles, history } = await apiFetch('/api/contributor/articles');
+        cachedArticles = articles;
+
+        document.querySelector('[data-stat-total]').textContent = articles.length;
+        document.querySelector('[data-stat-pending]').textContent = articles.filter((a) => a.status === 'pending_review').length;
+        document.querySelector('[data-stat-approved]').textContent = articles.filter((a) => a.status === 'approved').length;
+        document.querySelector('[data-stat-published]').textContent = articles.filter((a) => a.status === 'published').length;
+        document.querySelector('[data-stat-rejected]').textContent = articles.filter((a) => a.status === 'rejected').length;
+        document.querySelector('[data-stat-views]').textContent = articles.reduce((sum, a) => sum + (a.views || 0), 0);
+
+        const recentBox = document.querySelector('[data-recent-list]');
+        if (articles.length === 0) {
+          recentBox.innerHTML = '<div class="dash-empty-box">You have not started an article yet. Choose &ldquo;Submit New Article&rdquo; to write your first one.</div>';
+        } else {
+          recentBox.innerHTML = `
+            <div class="admin-table-wrap" style="margin-bottom:0;">
+              <table class="admin-table">
+                <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th></tr></thead>
+                <tbody>
+                  ${articles.slice(0, 5).map((a) => `
+                    <tr>
+                      <td><strong>${escapeHtml(a.title)}</strong></td>
+                      <td>${escapeHtml(a.category_name || a.category_slug)}</td>
+                      <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status.replace('_', ' '))}</span></td>
+                      <td>${escapeHtml((a.updated_at || '').slice(0, 10))}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        const rowHtml = (a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.title)}</strong></td>
+            <td>${escapeHtml(a.category_name || a.category_slug)}</td>
+            <td><span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status.replace('_', ' '))}</span></td>
+            <td>${escapeHtml(a.admin_feedback || '—')}</td>
+            <td>
+              <div class="admin-actions">
+                ${a.status !== 'published' ? `<button type="button" class="btn btn-outline btn-sm" data-edit-art="${a.id}">Edit</button>` : ''}
+                ${a.status === 'published' ? `<a href="/blog/${encodeURIComponent(a.slug)}" class="btn btn-outline btn-sm">View Live</a>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+
+        document.querySelector('[data-tbody-all]').innerHTML = articles.length
+          ? articles.map(rowHtml).join('')
+          : '<tr><td colspan="5" style="color:var(--ink-muted);">No submissions yet.</td></tr>';
+
+        const pub = articles.filter((a) => a.status === 'published');
+        document.querySelector('[data-tbody-published]').innerHTML = pub.length
+          ? pub.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.category_name || a.category_slug)}</td><td>${a.views || 0}</td><td>${escapeHtml((a.published_at || '').slice(0, 10))}</td><td><a href="/blog/${encodeURIComponent(a.slug)}" class="btn btn-outline btn-sm">View Live</a></td></tr>`).join('')
+          : '<tr><td colspan="5" style="color:var(--ink-muted);">No published articles yet.</td></tr>';
+
+        const rej = articles.filter((a) => a.status === 'rejected');
+        document.querySelector('[data-tbody-rejected]').innerHTML = rej.length
+          ? rej.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.category_name || a.category_slug)}</td><td>${escapeHtml(a.admin_feedback || 'Please revise and resubmit.')}</td><td><button type="button" class="btn btn-outline btn-sm" data-edit-art="${a.id}">Edit &amp; Resubmit</button></td></tr>`).join('')
+          : '<tr><td colspan="4" style="color:var(--ink-muted);">No rejected articles.</td></tr>';
+
+        document.querySelector('[data-history-tbody]').innerHTML = history.length
+          ? history.map((h) => `<tr><td>${escapeHtml(h.article_title)}</td><td>${escapeHtml(h.action)}</td><td>${escapeHtml(h.notes || '—')}</td><td>${escapeHtml(h.created_at)}</td></tr>`).join('')
+          : '<tr><td colspan="4" style="color:var(--ink-muted);">No activity yet.</td></tr>';
+      }
+
+      document.querySelector('main').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-art]');
+        if (!btn) return;
+        const art = cachedArticles.find((a) => String(a.id) === btn.dataset.editArt);
+        if (!art) return;
+        document.getElementById('art-edit-id').value = art.id;
+        document.getElementById('art-title').value = art.title;
+        document.getElementById('art-category').value = art.category_slug;
+        document.getElementById('art-image-url').value = art.featured_image || '';
+        document.getElementById('art-image-alt').value = art.image_alt || '';
+        document.getElementById('art-image-caption').value = art.image_caption || '';
+        document.getElementById('art-excerpt').value = art.excerpt;
+        document.getElementById('art-meta-title').value = art.meta_title || '';
+        document.getElementById('art-meta-desc').value = art.meta_description || '';
+        document.getElementById('art-slug').value = art.slug || '';
+        document.getElementById('art-canonical').value = art.canonical_url || '';
+        document.querySelector('[data-editor-heading]').textContent = 'Edit Article';
+        editorArea.innerHTML = art.content_html;
+        renderFaqInputs(JSON.parse(art.faqs_json || '[]'));
+        updateLiveCounters();
+        switchTab('editor');
+      });
+
+      // Profile & Password forms
+      const profForm = document.querySelector('[data-profile-form]');
+      profForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = profForm.querySelector('[data-form-status]');
+        try {
+          const res = await apiFetch('/api/auth/profile', {
+            method: 'PUT',
+            body: JSON.stringify({
+              full_name: document.getElementById('prof-name').value,
+              username: document.getElementById('prof-username').value,
+              bio: document.getElementById('prof-bio').value,
+              avatar_url: document.getElementById('prof-avatar-url').value
+            })
+          });
+          if (res.username) {
+            document.getElementById('prof-username').value = res.username;
+            syncProfLink(res.username);
+          }
+          document.querySelectorAll('[data-contrib-name]').forEach((el) => { el.textContent = document.getElementById('prof-name').value; });
+          st.textContent = res.message;
+          st.className = 'form-status visible';
+        } catch (err) {
+          st.textContent = err.message;
+          st.className = 'form-status error';
+        }
+      });
+
+      const pwForm = document.querySelector('[data-password-form]');
+      pwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const st = pwForm.querySelector('[data-form-status]');
+        try {
+          const res = await apiFetch('/api/auth/password', {
+            method: 'PUT',
+            body: JSON.stringify({
+              current_password: document.getElementById('pw-current').value,
+              new_password: document.getElementById('pw-new').value
+            })
+          });
+          st.textContent = res.message;
+          st.className = 'form-status visible';
+          pwForm.reset();
+        } catch (err) {
+          st.textContent = err.message;
+          st.className = 'form-status error';
+        }
+      });
+
+      await loadDashboard();
+    });
+  </script>
+</body>
+</html>
