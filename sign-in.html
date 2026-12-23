@@ -187,8 +187,15 @@
           });
         }
       }
-      if (params.get('error') === 'google_not_configured') {
-        banner.textContent = 'Google OAuth credentials are not configured yet on this server. Please sign in with email and password.';
+      const errorMessages = {
+        google_not_configured: 'Google OAuth is not configured on this server yet (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET missing). Please sign in with email and password.',
+        google_auth_failed: 'Google sign-in could not be completed. Please verify your Google OAuth redirect URI and try again.',
+        google_email_unverified: 'Your Google account email is not verified. Please verify it with Google or use email and password.',
+        account_suspended: 'Your account has been suspended. Please contact support.'
+      };
+      const errorCode = params.get('error');
+      if (errorCode && errorMessages[errorCode]) {
+        banner.textContent = errorMessages[errorCode];
         banner.className = 'form-status error';
       }
 

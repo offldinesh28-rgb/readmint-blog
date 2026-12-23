@@ -494,14 +494,26 @@ async function handleRequest(req, res) {
   }
 
   // Google OAuth 2.0
+  function getGoogleRedirectUri() {
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost:8080';
+    const proto = req.headers['x-forwarded-proto'] || (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https');
+    const isLocalHost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+    if (env.GOOGLE_REDIRECT_URI && (!env.GOOGLE_REDIRECT_URI.includes('localhost') || isLocalHost)) {
+      return env.GOOGLE_REDIRECT_URI;
+    }
+    return `${proto}://${host}/api/auth/google/callback`;
+  }
+
   if (method === 'GET' && pathname === '/api/auth/google') {
+    const host = req.headers['x-forwarded-host'] || req.headers.host || '';
+    const isLocalHost = host.startsWith('localhost') || host.startsWith('127.0.0.1');
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-      return redirect(res, '/sign-in.html?google_local=1');
+      return redirect(res, isLocalHost ? '/sign-in.html?google_local=1' : '/sign-in.html?error=google_not_configured');
     }
     const state = crypto.randomBytes(16).toString('hex');
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID);
-    authUrl.searchParams.set('redirect_uri', env.GOOGLE_REDIRECT_URI);
+    authUrl.searchParams.set('redirect_uri', getGoogleRedirectUri());
     authUrl.searchParams.set('response_type', 'code');
     authUrl.searchParams.set('scope', 'openid email profile');
     authUrl.searchParams.set('state', state);
@@ -551,11 +563,14 @@ async function handleRequest(req, res) {
           code,
           client_id: env.GOOGLE_CLIENT_ID,
           client_secret: env.GOOGLE_CLIENT_SECRET,
-          redirect_uri: env.GOOGLE_REDIRECT_URI,
+          redirect_uri: getGoogleRedirectUri(),
           grant_type: 'authorization_code'
         })
       });
       const tokenData = await tokenRes.json();
+      if (!tokenData.access_token) {
+        return redirect(res, '/sign-in.html?error=google_auth_failed');
+      }
       const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${tokenData.access_token}` }
       });
@@ -1220,21 +1235,23 @@ async function handleRequest(req, res) {
   sendJson(res, 404, { error: 'Endpoint not found.' });
 }
 
-function startServer(port = env.PORT) {
-  const server = http.createServer((req, res) => {
-    handleRequest(req, res).catch((err) => {
-      console.error('Server error:', err);
-      if (!res.headersSent) {
-        if (err.message === 'PAYLOAD_TOO_LARGE') {
-          return sendJson(res, 413, { error: 'Article or image payload is too large (max 20 MB).' });
-        }
-        if (err.message === 'INVALID_JSON') {
-          return sendJson(res, 400, { error: 'Invalid request body.' });
-        }
-        sendJson(res, 500, { error: 'Internal server error.' });
+function requestHandler(req, res) {
+  return handleRequest(req, res).catch((err) => {
+    console.error('Server error:', err);
+    if (!res.headersSent) {
+      if (err.message === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(res, 413, { error: 'Article or image payload is too large (max 20 MB).' });
       }
-    });
+      if (err.message === 'INVALID_JSON') {
+        return sendJson(res, 400, { error: 'Invalid request body.' });
+      }
+      sendJson(res, 500, { error: 'Internal server error.' });
+    }
   });
+}
+
+function startServer(port = env.PORT) {
+  const server = http.createServer(requestHandler);
 
   server.listen(port, () => {
     console.log(`ReadMint server running at http://localhost:${port}`);
@@ -1246,4 +1263,4 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = { startServer, db, env };
+module.exports = { startServer, requestHandler, db, env };
