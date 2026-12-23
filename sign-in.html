@@ -262,7 +262,7 @@
           });
           status.textContent = res.message;
           status.className = 'form-status visible';
-          window.location.href = res.redirectTo || '/dashboard.html';
+          window.location.href = params.get('redirect') || res.redirectTo || '/dashboard.html';
         } catch (err) {
           status.textContent = err.message;
           status.className = 'form-status error';

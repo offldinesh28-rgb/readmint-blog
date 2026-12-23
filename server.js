@@ -234,10 +234,16 @@ async function handleRequest(req, res) {
     return serveStaticFile(res, path.join(ROOT_DIR, 'dashboard.html'));
   }
 
+  if (method === 'GET' && pathname === '/favicon.ico') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
   // Dynamic XML Sitemap
   if (method === 'GET' && pathname === '/sitemap.xml') {
     const published = db.prepare("SELECT slug, updated_at FROM articles WHERE status = 'published' ORDER BY published_at DESC").all();
-    const staticPages = ['/', '/category.html', '/write-for-us.html', '/about.html', '/contact.html'];
+    const staticPages = ['/', '/category.html', '/write-for-us.html', '/about.html', '/contact.html', '/privacy-policy.html', '/terms.html'];
     const urls = [
       ...staticPages.map((p) => `<url><loc>${env.BASE_URL}${p}</loc><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`),
       ...published.map((a) => `<url><loc>${env.BASE_URL}/blog/${encodeURIComponent(a.slug)}</loc><lastmod>${(a.updated_at || '').slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`)

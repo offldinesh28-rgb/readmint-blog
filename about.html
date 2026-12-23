@@ -3,28 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About Us — ReadMint | Fresh Reads. New Perspectives.</title>
-  <meta name="description" content="Learn about ReadMint — A Fresh Place to Read, Learn & Discover. Explore our editorial mission across Technology, Education, Business, Marketing, Gaming, and AI." />
+  <title>About ReadMint – Our Story, Mission &amp; Editorial Values</title>
+  <meta name="description" content="Discover ReadMint, an online knowledge and publishing platform sharing informative articles on technology, business, education, digital marketing, software, AI, and more." />
+  <meta name="keywords" content="ReadMint, Online knowledge platform, Informative articles, Technology blogs, Business insights, Educational resources" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://readmint.com/about.html" />
+  <link rel="canonical" href="https://readmint-blog.vercel.app/about.html" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ReadMint" />
-  <meta property="og:title" content="About ReadMint — A Fresh Place to Read, Learn &amp; Discover" />
-  <meta property="og:description" content="ReadMint brings together knowledge and fresh perspectives across Technology, Education, Business, Digital Marketing, Gaming, Software, and AI." />
+  <meta property="og:title" content="About ReadMint – Our Story, Mission &amp; Editorial Values" />
+  <meta property="og:description" content="Discover ReadMint, an online knowledge and publishing platform sharing informative articles on technology, business, education, digital marketing, software, AI, and more." />
+  <meta property="og:url" content="https://readmint-blog.vercel.app/about.html" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "ReadMint",
+        "url": "https://readmint-blog.vercel.app/",
+        "email": "offldinesh28@gmail.com",
+        "telephone": "+916385531290"
+      },
+      {
+        "@type": "AboutPage",
+        "name": "About ReadMint",
+        "url": "https://readmint-blog.vercel.app/about.html",
+        "description": "Discover ReadMint, an online knowledge and publishing platform sharing informative articles on technology, business, education, digital marketing, software, AI, and more."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://readmint-blog.vercel.app/" },
+          { "@type": "ListItem", "position": 2, "name": "About ReadMint", "item": "https://readmint-blog.vercel.app/about.html" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
-<body>
+<body id="top">
   <header class="site-header">
     <div class="header-top">
       <div class="container header-top-inner">
         <a href="/index.html" class="brand-logo" aria-label="ReadMint Home">
           <span>Read</span><span class="brand-badge">Mint</span>
         </a>
+        <form class="header-search" action="/category.html" method="get" role="search" data-search-form>
+          <label for="header-search-input" class="sr-only">Search articles</label>
+          <input id="header-search-input" name="q" type="search" placeholder="Search articles, topics, or authors..." data-search-input />
+          <button type="submit" aria-label="Submit search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
         <div class="header-actions">
           <a href="/sign-in.html" class="signin-link">Sign in</a>
           <a href="/write-for-us.html" class="btn btn-primary btn-sm">Write for Us</a>
@@ -52,80 +91,285 @@
     </nav>
   </header>
 
-  <main class="editorial-page">
-    <div class="container editorial-container editorial-prose">
-      <span class="eyebrow" style="background:#ecfdf5; color:#065f46;">About ReadMint</span>
-      <h1 class="editorial-title">ReadMint &ndash; A Fresh Place to Read, Learn &amp; Discover.</h1>
-      <hr class="editorial-rule" />
-
-      <!-- Why ReadMint? -->
-      <section class="brand-story-banner" aria-labelledby="why-readmint-heading">
-        <h2 id="why-readmint-heading" style="margin-top:0;">Why ReadMint?</h2>
-        <p style="margin-bottom:10px;">
-          ReadMint brings together two meaningful ideas: <strong>Read</strong> and <strong>Mint</strong>. Read represents knowledge, articles, blogs, news, and information, while Mint represents freshness, originality, new ideas, and refreshing perspectives.
+  <main class="docs-page">
+    <div class="container">
+      <div class="docs-hero">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/index.html">Home</a><span>/</span>
+          <span>About ReadMint</span>
+        </nav>
+        <span class="eyebrow" style="background:#ecfdf5; color:#065f46;">About ReadMint</span>
+        <h1 class="editorial-title">About ReadMint</h1>
+        <p class="docs-hero-lead">
+          Fresh Reads. New Perspectives. Valuable Knowledge.
         </p>
-        <p style="margin-bottom:6px;">
-          Together, ReadMint stands for a platform where readers can explore informative content, discover new ideas, stay updated, and gain knowledge across multiple categories.
-        </p>
-        <div class="brand-tagline-pill">Our tagline: Fresh Reads. New Perspectives.</div>
-      </section>
+      </div>
 
-      <!-- READ & MINT Visual Cards -->
-      <section class="brand-pillars-grid" aria-label="Meaning Behind ReadMint">
-        <article class="brand-pillar-card">
-          <div class="brand-pillar-word brand-pillar-word--read">READ</div>
-          <div class="brand-pillar-tags">
-            <span class="brand-pillar-tag">Articles</span>
-            <span class="brand-pillar-tag">Blogs</span>
-            <span class="brand-pillar-tag">News</span>
-            <span class="brand-pillar-tag">Knowledge</span>
-            <span class="brand-pillar-tag">Information</span>
+      <div class="docs-layout">
+        <aside class="docs-sidebar" aria-label="On This Page">
+          <div class="toc-card">
+            <p class="toc-title">On This Page</p>
+            <ul class="toc-list" data-toc-list>
+              <li><a href="#about-readmint" class="toc-link active">About ReadMint</a></li>
+              <li><a href="#who-we-are" class="toc-link">Who We Are</a></li>
+              <li><a href="#what-does-readmint-mean" class="toc-link">What Does ReadMint Mean?</a></li>
+              <li><a href="#what-we-publish" class="toc-link">What We Publish</a></li>
+              <li><a href="#our-editorial-standards" class="toc-link">Our Editorial Standards</a></li>
+              <li><a href="#who-can-read" class="toc-link">Who Can Read ReadMint?</a></li>
+              <li><a href="#write-for-readmint" class="toc-link">Write for ReadMint</a></li>
+              <li><a href="#get-in-touch" class="toc-link">Get in Touch</a></li>
+            </ul>
           </div>
-          <p style="margin:0; font-size:0.96rem;">
-            Read represents our commitment to sharing useful articles, informative blogs, the latest news, and valuable knowledge across different topics.
-          </p>
-        </article>
+        </aside>
 
-        <article class="brand-pillar-card brand-pillar-card--mint">
-          <div class="brand-pillar-word brand-pillar-word--mint">MINT</div>
-          <div class="brand-pillar-tags">
-            <span class="brand-pillar-tag">Fresh</span>
-            <span class="brand-pillar-tag">New</span>
-            <span class="brand-pillar-tag">Original</span>
-            <span class="brand-pillar-tag">Refreshing</span>
-          </div>
-          <p style="margin:0; font-size:0.96rem;">
-            Mint represents fresh perspectives, original ideas, new discoveries, and refreshing content that makes every reading experience valuable.
-          </p>
-        </article>
-      </section>
+        <div class="docs-content editorial-prose">
+          <section id="about-readmint" class="docs-section">
+            <span class="section-kicker">Our Mission</span>
+            <h2>Fresh Reads. New Perspectives. Valuable Knowledge.</h2>
+            <p>
+              ReadMint is an online knowledge and publishing platform dedicated to sharing informative articles, insightful blogs, industry updates, and practical guides. We bring together useful information across technology, education, business, digital marketing, gaming, software, and artificial intelligence to help readers stay informed, learn new things, and explore fresh perspectives.
+            </p>
+            <p>
+              Our goal is simple: make valuable information accessible, understandable, and useful for everyone.
+            </p>
+          </section>
 
-      <h2>Our Editorial Standard</h2>
-      <p>
-        We publish long-form guides, practitioner playbooks, and original commentary written by people with real-world experience. Every submitted article goes through an editorial review to ensure clarity, accuracy, and genuine value for readers.
-      </p>
+          <section id="who-we-are" class="docs-section">
+            <h2>Who We Are</h2>
+            <p>
+              ReadMint is a digital publishing platform built for curious minds, professionals, students, entrepreneurs, and anyone who enjoys discovering new ideas.
+            </p>
+            <p>
+              We publish informative content covering emerging technologies, business developments, digital trends, educational resources, software innovations, and more.
+            </p>
+            <p>
+              Whether you are looking to understand a new technology, explore business strategies, improve your digital marketing knowledge, or stay updated with industry developments, ReadMint brings relevant information together in one place.
+            </p>
+          </section>
 
-      <h2>Categories We Cover</h2>
-      <ul>
-        <li><strong>Technology &amp; IT:</strong> Cloud systems, cybersecurity, and software engineering.</li>
-        <li><strong>Education:</strong> Modern learning frameworks, edtech, and skill development.</li>
-        <li><strong>Business &amp; Startups:</strong> Operations, SaaS growth, and leadership.</li>
-        <li><strong>Digital Marketing &amp; SEO:</strong> Search strategy, analytics, and content distribution.</li>
-        <li><strong>Gaming &amp; Entertainment:</strong> Cloud gaming, indie studios, and interactive media.</li>
-        <li><strong>Software, AI &amp; Innovation:</strong> Applied AI workflows and developer tools.</li>
-      </ul>
+          <section id="what-does-readmint-mean" class="docs-section">
+            <h2>What Does ReadMint Mean?</h2>
+            <p>
+              The name ReadMint represents two simple ideas: reading and fresh perspectives.
+            </p>
+
+            <div class="brand-pillars-grid">
+              <article class="brand-pillar-card">
+                <div class="brand-pillar-word brand-pillar-word--read">READ</div>
+                <h3 style="margin-top:0;">READ &ndash; Knowledge, Information &amp; Discovery</h3>
+                <p style="font-size:0.95rem;">
+                  READ represents our commitment to publishing useful articles, informative blogs, relevant news, educational resources, and knowledge-driven content.
+                </p>
+                <p style="margin-bottom:0; font-size:0.95rem;">
+                  We believe reading is one of the most effective ways to discover ideas, develop skills, and understand the world around us.
+                </p>
+              </article>
+
+              <article class="brand-pillar-card brand-pillar-card--mint">
+                <div class="brand-pillar-word brand-pillar-word--mint">MINT</div>
+                <h3 style="margin-top:0;">MINT &ndash; Fresh Ideas &amp; New Perspectives</h3>
+                <p style="font-size:0.95rem;">
+                  MINT represents freshness, originality, creativity, and new discoveries.
+                </p>
+                <p style="margin-bottom:0; font-size:0.95rem;">
+                  We aim to deliver refreshing perspectives, interesting insights, and valuable information that make every reading experience meaningful.
+                </p>
+              </article>
+            </div>
+
+            <div class="brand-story-banner" style="margin-bottom:0;">
+              <p style="margin:0; font-weight:500; color:var(--ink-primary);">
+                Together, ReadMint represents a place where readers can discover knowledge and explore fresh ideas.
+              </p>
+              <div class="brand-tagline-pill">Fresh Reads. New Perspectives. Valuable Knowledge.</div>
+            </div>
+          </section>
+
+          <section id="what-we-publish" class="docs-section">
+            <h2>What We Publish</h2>
+            <p>
+              We cover a range of topics to serve readers with different interests, backgrounds, and professional goals.
+            </p>
+
+            <div class="topics-grid">
+              <article class="topic-card">
+                <span class="topic-card-num">01</span>
+                <h3><a href="/category.html?cat=technology">Technology &amp; IT</a></h3>
+                <p>Technology trends, cloud computing, cybersecurity, software development, and IT innovations.</p>
+              </article>
+
+              <article class="topic-card">
+                <span class="topic-card-num">02</span>
+                <h3><a href="/category.html?cat=education">Education</a></h3>
+                <p>Learning resources, educational technology, career development, and skill-building insights.</p>
+              </article>
+
+              <article class="topic-card">
+                <span class="topic-card-num">03</span>
+                <h3><a href="/category.html?cat=business">Business &amp; Startups</a></h3>
+                <p>Entrepreneurship, business strategies, SaaS, operations, and startup growth.</p>
+              </article>
+
+              <article class="topic-card">
+                <span class="topic-card-num">04</span>
+                <h3><a href="/category.html?cat=digital-marketing">Digital Marketing &amp; SEO</a></h3>
+                <p>Search engine optimization, content marketing, social media, analytics, and online growth strategies.</p>
+              </article>
+
+              <article class="topic-card">
+                <span class="topic-card-num">05</span>
+                <h3><a href="/category.html?cat=gaming">Gaming &amp; Entertainment</a></h3>
+                <p>Gaming trends, gaming technology, indie games, and interactive entertainment.</p>
+              </article>
+
+              <article class="topic-card">
+                <span class="topic-card-num">06</span>
+                <h3><a href="/category.html?cat=ai">Software, AI &amp; Innovation</a></h3>
+                <p>Artificial intelligence, automation, software tools, emerging technologies, and practical AI applications.</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="our-editorial-standards" class="docs-section">
+            <h2>Our Editorial Standards</h2>
+            <p>
+              We believe good content should provide more than just information. It should help readers understand a topic and discover something valuable.
+            </p>
+            <p>Our editorial approach focuses on:</p>
+            <div class="guideline-block">
+              <ul>
+                <li><strong>Useful Information:</strong> Publishing content that addresses readers' questions and interests.</li>
+                <li><strong>Clarity &amp; Readability:</strong> Presenting information in a simple, organized, and understandable format.</li>
+                <li><strong>Original Perspectives:</strong> Encouraging fresh ideas, practical experiences, and meaningful insights.</li>
+                <li><strong>Content Review:</strong> Reviewing submitted articles for relevance, quality, accuracy, and readability.</li>
+                <li><strong>Reader Value:</strong> Prioritizing educational, informative, and actionable content.</li>
+              </ul>
+            </div>
+            <div class="info-callout">
+              Every article is reviewed before publication to ensure it meets our editorial expectations.
+            </div>
+          </section>
+
+          <section id="who-can-read" class="docs-section">
+            <h2>Who Can Read ReadMint?</h2>
+            <p>
+              ReadMint is for anyone interested in learning, exploring, and staying informed.
+            </p>
+            <p>
+              Our readers include students, working professionals, developers, digital marketers, business owners, entrepreneurs, technology enthusiasts, and lifelong learners.
+            </p>
+            <p>
+              Whether you are a beginner exploring a new subject or an experienced professional looking for industry insights, there is something new to discover at ReadMint.
+            </p>
+          </section>
+
+          <section id="write-for-readmint" class="docs-section">
+            <h2>Write for ReadMint</h2>
+            <p>
+              We believe valuable knowledge comes from different people and experiences. That's why we welcome writers, industry professionals, subject-matter experts, and passionate contributors to share their knowledge with our readers.
+            </p>
+            <p>
+              If you have original ideas, practical experience, or informative insights to contribute, visit our <a href="/write-for-us.html" style="color:var(--brand-blue); font-weight:600; text-decoration:underline;">Write for Us</a> page to learn about our guest posting and article submission guidelines.
+            </p>
+            <div style="margin-top:16px;">
+              <a href="/write-for-us.html" class="btn btn-primary">Explore Write for Us Guidelines &rarr;</a>
+            </div>
+          </section>
+
+          <section id="get-in-touch" class="docs-section">
+            <h2>Get in Touch</h2>
+            <p>
+              Have a question, suggestion, business enquiry, or collaboration idea? We would love to hear from you.
+            </p>
+            <div class="guideline-block">
+              <p style="margin-bottom:8px;"><strong>Email:</strong> <a href="mailto:offldinesh28@gmail.com" style="color:var(--brand-blue);">offldinesh28@gmail.com</a></p>
+              <p style="margin-bottom:8px;"><strong>Phone:</strong> <a href="tel:+916385531290" style="color:var(--brand-blue);">+91 6385531290</a></p>
+              <p style="margin-bottom:0;">You can also visit our <a href="/contact.html" style="color:var(--brand-blue); font-weight:600; text-decoration:underline;">Contact Us</a> page to reach the ReadMint team.</p>
+            </div>
+
+            <div class="contributor-cta-card">
+              <h2>Discover Something New with ReadMint</h2>
+              <p>
+                Explore informative articles, discover fresh perspectives, and stay connected with the latest developments across technology, business, education, digital marketing, and more.
+              </p>
+              <p style="font-weight:600; color:#ffffff !important; margin-bottom:6px;">
+                Read More. Learn More. Discover Fresh Perspectives.
+              </p>
+              <p style="margin-bottom:0;">Welcome to ReadMint.</p>
+              <div class="contributor-cta-actions">
+                <a href="/index.html" class="btn btn-primary">Explore Articles</a>
+                <a href="/write-for-us.html" class="btn btn-light-outline">Write for Us</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-bottom" style="padding-top:0;">
+      <div class="footer-grid">
+        <div>
+          <a href="/index.html" class="brand-logo brand-logo--light">
+            <span>Read</span><span class="brand-badge">Mint</span>
+          </a>
+          <p class="footer-desc">
+            Independent multi-category publication delivering practical insights across Technology, Education, Business, Digital Marketing, Gaming, Software, AI, and News.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="/category.html?cat=technology">Technology &amp; IT</a></li>
+            <li><a href="/category.html?cat=education">Education</a></li>
+            <li><a href="/category.html?cat=business">Business &amp; Startups</a></li>
+            <li><a href="/category.html?cat=digital-marketing">Digital Marketing &amp; SEO</a></li>
+            <li><a href="/category.html?cat=gaming">Gaming &amp; Entertainment</a></li>
+            <li><a href="/category.html?cat=ai">Software &amp; AI</a></li>
+            <li><a href="/category.html?cat=general-news">General News</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Publication</h3>
+          <ul class="footer-links">
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/write-for-us.html">Write for Us</a></li>
+            <li><a href="/contact.html">Contact Us</a></li>
+            <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms and Conditions</a></li>
+            <li><a href="/sign-in.html">Contributor Sign In</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-links">
+            <li>
+              <a href="tel:+916385531290">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span>+91 6385531290</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:offldinesh28@gmail.com">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>offldinesh28@gmail.com</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
         <span>&copy; 2026 ReadMint. All rights reserved.</span>
         <span>
-          <a href="tel:+916385531290">+91 6385531290</a> &middot;
-          <a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a>
+          <a href="#top" class="footer-back-top">Back to top &uarr;</a>
         </span>
       </div>
+      <div class="footer-watermark" aria-hidden="true">ReadMint</div>
     </div>
   </footer>
 

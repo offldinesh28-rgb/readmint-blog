@@ -235,4 +235,88 @@ document.addEventListener('DOMContentLoaded', async () => {
       form.reset();
     });
   });
+
+  // 7. Route logged-in contributors directly to their dashboard from Write for Us CTAs
+  if (currentUser) {
+    const dest = currentUser.role === 'super_admin' ? '/admin.html' : '/dashboard.html';
+    document.querySelectorAll('[data-contributor-cta]').forEach((el) => {
+      el.setAttribute('href', dest);
+      if (el.textContent.includes('Create Your Account') || el.textContent.includes('Join as a Contributor')) {
+        el.textContent = 'Go to Contributor Dashboard';
+      }
+    });
+    document.querySelectorAll('[data-contributor-login-cta]').forEach((el) => {
+      el.setAttribute('href', dest);
+    });
+  }
+
+  // 8. Initialize FAQ Accordions & On-This-Page ScrollSpy
+  if (typeof window.initFaqAccordions === 'function') {
+    window.initFaqAccordions();
+  }
+  if (typeof window.initScrollSpy === 'function') {
+    window.initScrollSpy();
+  }
 });
+
+window.initFaqAccordions = function initFaqAccordions() {
+  document.querySelectorAll('[data-faq-accordion]').forEach((accordion) => {
+    if (accordion.dataset.faqBound === '1') return;
+    accordion.dataset.faqBound = '1';
+
+    const items = Array.from(accordion.querySelectorAll('.faq-accordion-item'));
+    items.forEach((item) => {
+      const trigger = item.querySelector('.faq-accordion-trigger');
+      const icon = item.querySelector('.faq-accordion-icon');
+      if (!trigger) return;
+
+      trigger.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        items.forEach((other) => {
+          other.classList.remove('open');
+          const t = other.querySelector('.faq-accordion-trigger');
+          const ic = other.querySelector('.faq-accordion-icon');
+          if (t) t.setAttribute('aria-expanded', 'false');
+          if (ic) ic.textContent = '+';
+        });
+
+        if (!isOpen) {
+          item.classList.add('open');
+          trigger.setAttribute('aria-expanded', 'true');
+          if (icon) icon.innerHTML = '&minus;';
+        }
+      });
+    });
+  });
+};
+
+window.initScrollSpy = function initScrollSpy() {
+  const tocLinks = Array.from(document.querySelectorAll('.toc-link[href^="#"]'));
+  if (!tocLinks.length) return;
+
+  const sections = tocLinks
+    .map((link) => {
+      const id = link.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  function updateActive() {
+    const scrollPos = window.scrollY + 170;
+    let current = sections[0];
+    for (const item of sections) {
+      if (item.target.offsetTop <= scrollPos) {
+        current = item;
+      }
+    }
+    tocLinks.forEach((l) => l.classList.remove('active'));
+    current.link.classList.add('active');
+  }
+
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+};
+
