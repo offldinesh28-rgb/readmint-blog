@@ -1,5 +1,5 @@
 /**
- * ReadMint — Production Frontend Client
+ * ReadMint — Production Frontend Client (Wesper Reference-Matched Layout)
  */
 
 function escapeHtml(str) {
@@ -30,36 +30,54 @@ async function apiFetch(url, options = {}) {
 function formatArticleDate(iso) {
   if (!iso) return '';
   return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
+    month: 'long',
     day: 'numeric',
     year: 'numeric'
   });
 }
 
-function renderArticleCardHtml(a) {
-  const thumb = a.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80';
+function articleThumb(a, w = 800) {
+  return a.featured_image || `https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=${w}&q=80`;
+}
+
+function authorBylineHtml(a) {
   const dateStr = formatArticleDate(a.published_at || a.created_at);
-  const authorHtml = a.author_username
-    ? `<a href="/author/${encodeURIComponent(a.author_username)}/" style="color:var(--brand-blue); font-weight:600;">${escapeHtml(a.author_name)}</a>`
-    : escapeHtml(a.author_name);
+  const authorLink = a.author_username
+    ? `<a href="/author/${encodeURIComponent(a.author_username)}/">${escapeHtml(a.author_name)}</a>`
+    : `<strong>${escapeHtml(a.author_name)}</strong>`;
+  return `<div class="wesper-meta-line">BY ${authorLink} &bull; ${escapeHtml(dateStr)}</div>`;
+}
+
+function renderWesperListCardHtml(a) {
+  const thumb = articleThumb(a, 700);
   return `
-    <article class="article-card">
-      <a href="/blog/${encodeURIComponent(a.slug)}/" class="article-card-thumb">
+    <article class="wesper-list-card">
+      <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-list-thumb">
         <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
-        ${a.is_featured ? '<span class="article-badge-featured">Featured</span>' : ''}
       </a>
-      <div class="article-card-body">
-        <a href="/category/${encodeURIComponent(a.category_slug)}/" class="article-cat-tag">${escapeHtml(a.category_name || a.category_slug)}</a>
-        <h3 class="article-card-title">
-          <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
-        </h3>
-        <p class="article-card-excerpt">${escapeHtml(a.excerpt)}</p>
-        <div class="article-card-meta">
-          <span>By ${authorHtml}</span>
-          <span>${dateStr} &middot; ${a.read_time_min || 5} min read</span>
-        </div>
-        <a href="/blog/${encodeURIComponent(a.slug)}/" style="display:inline-block; margin-top:10px; font-size:0.84rem; font-weight:700; color:var(--brand-blue);">Read More &rarr;</a>
+      <div>
+        <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+        <h2 class="wesper-list-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></h2>
+        <p class="wesper-list-excerpt">${escapeHtml(a.excerpt)}</p>
+        ${authorBylineHtml(a)}
       </div>
+    </article>
+  `;
+}
+
+function renderArticleCardHtml(a) {
+  const thumb = articleThumb(a, 700);
+  return `
+    <article>
+      <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-grid-thumb-43" style="display:block;">
+        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+      </a>
+      <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+      <h3 style="margin:0 0 8px; font-size:1.02rem; font-weight:700; line-height:1.35;">
+        <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+      </h3>
+      ${a.excerpt ? `<p class="wesper-list-excerpt" style="font-size:0.86rem; margin-bottom:8px;">${escapeHtml(a.excerpt)}</p>` : ''}
+      ${authorBylineHtml(a)}
     </article>
   `;
 }
@@ -98,9 +116,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   drawerTriggers.forEach((btn) => btn.addEventListener('click', () => setDrawer(true)));
   drawerCloses.forEach((btn) => btn.addEventListener('click', () => setDrawer(false)));
-  if (drawerBackdrop) {
-    drawerBackdrop.addEventListener('click', () => setDrawer(false));
-  }
+  if (drawerBackdrop) drawerBackdrop.addEventListener('click', () => setDrawer(false));
 
   // 1c. Header Search Bar Toggle
   const searchToggle = document.querySelector('[data-search-toggle]');
@@ -116,295 +132,334 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 2. "More" / Mega Menu Dropdown Toggle
-  const dropdown = document.querySelector('[data-dropdown]');
-  const dropdownBtn = document.querySelector('[data-dropdown-btn]');
-  if (dropdown && dropdownBtn) {
-    dropdownBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = dropdown.classList.toggle('open');
-      dropdownBtn.setAttribute('aria-expanded', String(isOpen));
-    });
-    document.addEventListener('click', () => {
-      dropdown.classList.remove('open');
-      dropdownBtn.setAttribute('aria-expanded', 'false');
-    });
-  }
-
-  // 3. Sync Header Session State
+  // 2. Sync Auth Session State
   let currentUser = null;
   try {
     const me = await apiFetch('/api/auth/me');
-    if (me.authenticated) {
-      currentUser = me.user;
-    }
+    if (me.authenticated) currentUser = me.user;
   } catch {
     currentUser = null;
   }
 
-  const headerActions = document.querySelector('.header-actions');
-  if (headerActions && currentUser) {
-    const signInLink = headerActions.querySelector('.signin-link');
-    if (signInLink) {
-      const wrapper = document.createElement('div');
-      wrapper.style.display = 'inline-flex';
-      wrapper.style.alignItems = 'center';
-      wrapper.style.gap = '8px';
-
-      const dashLink = document.createElement('a');
-      dashLink.href = currentUser.role === 'super_admin' ? '/admin.html' : '/dashboard.html';
-      dashLink.className = 'user-pill';
-      dashLink.textContent = currentUser.full_name;
-
-      const logoutBtn = document.createElement('button');
-      logoutBtn.type = 'button';
-      logoutBtn.className = 'signin-link';
-      logoutBtn.style.border = 'none';
-      logoutBtn.style.background = 'none';
-      logoutBtn.style.cursor = 'pointer';
-      logoutBtn.textContent = 'Sign out';
-      logoutBtn.addEventListener('click', async () => {
-        await apiFetch('/api/auth/logout', { method: 'POST' });
-        window.location.href = '/index.html';
-      });
-
-      wrapper.appendChild(dashLink);
-      wrapper.appendChild(logoutBtn);
-      signInLink.replaceWith(wrapper);
+  document.querySelectorAll('[data-auth-slot]').forEach((slot) => {
+    if (currentUser) {
+      const dest = currentUser.role === 'super_admin' ? '/admin.html' : '/dashboard.html';
+      slot.innerHTML = `<a href="${dest}" class="user-pill">${escapeHtml(currentUser.full_name)}</a>`;
     }
-  }
+  });
 
-  // 3b. Populate Mega Menu, Side Drawer, and Global Sidebar Widgets (if present)
-  const needsCats = document.querySelector('[data-mega-cats], [data-sidebar-categories], [data-drawer-categories]');
-  const needsPosts = document.querySelector('[data-mega-posts], [data-sidebar-recent], [data-sidebar-popular], [data-drawer-recent-posts], [data-featured-magazine], [data-category-sections]');
-
+  // 3. Fetch Shared Categories & Articles
   let cachedCategories = [];
   let cachedRecent = [];
   let cachedPopular = [];
 
-  if (needsCats) {
-    try {
-      const catRes = await apiFetch('/api/categories');
-      cachedCategories = catRes.categories || [];
-    } catch {}
-  }
+  try {
+    const [catRes, recRes, popRes] = await Promise.all([
+      apiFetch('/api/categories'),
+      apiFetch('/api/articles?sort=recent&limit=30'),
+      apiFetch('/api/articles?sort=popular&limit=8')
+    ]);
+    cachedCategories = catRes.categories || [];
+    cachedRecent = recRes.articles || [];
+    cachedPopular = popRes.articles || [];
+  } catch {}
 
-  if (needsPosts) {
-    try {
-      const [recRes, popRes] = await Promise.all([
-        apiFetch('/api/articles?sort=recent&limit=24'),
-        apiFetch('/api/articles?sort=popular&limit=6')
-      ]);
-      cachedRecent = recRes.articles || [];
-      cachedPopular = popRes.articles || [];
-    } catch {}
-  }
-
-  // Populate Mega Menu
+  // 3b. Mega Menu (Exact Reference: Clean left category list + 4-col grid + < > arrows)
   const megaCatsEl = document.querySelector('[data-mega-cats]');
   const megaPostsEl = document.querySelector('[data-mega-posts]');
-  if (megaCatsEl && cachedCategories.length) {
+  const megaPrevBtn = document.querySelector('[data-mega-prev]');
+  const megaNextBtn = document.querySelector('[data-mega-next]');
+  if (megaCatsEl && megaPostsEl) {
+    let megaCatSlug = '';
+    let megaOffset = 0;
+
     megaCatsEl.innerHTML = cachedCategories.map((c, idx) => `
-      <li><a href="/category/${encodeURIComponent(c.slug)}/" data-mega-cat-link="${escapeHtml(c.slug)}" class="${idx === 0 ? 'active' : ''}">
-        <span>${escapeHtml(c.name)}</span>
-        <span style="font-size:0.75rem; color:var(--ink-muted);">${c.article_count || 0}</span>
-      </a></li>
+      <li><a href="/category/${encodeURIComponent(c.slug)}/" data-mega-cat-link="${escapeHtml(c.slug)}" class="${idx === 0 ? 'active' : ''}">${escapeHtml(c.name)}</a></li>
     `).join('');
 
-    function renderMegaPosts(catSlug) {
-      if (!megaPostsEl) return;
-      const list = catSlug
-        ? cachedRecent.filter((a) => a.category_slug === catSlug).slice(0, 4)
-        : cachedRecent.slice(0, 4);
-      const display = list.length ? list : cachedRecent.slice(0, 4);
-      if (!display.length) {
-        megaPostsEl.innerHTML = '<p style="grid-column:1/-1; color:var(--ink-muted); font-size:0.9rem;">No published articles yet. <a href="/write-for-us.html" style="color:var(--brand-blue); text-decoration:underline;">Submit the first story</a>.</p>';
+    function renderMegaGrid() {
+      const pool = megaCatSlug
+        ? cachedRecent.filter((a) => a.category_slug === megaCatSlug)
+        : cachedRecent;
+      const source = pool.length ? pool : cachedRecent;
+      if (!source.length) {
+        megaPostsEl.innerHTML = '<p style="grid-column:1/-1; color:#666666; font-size:0.9rem;">No published articles yet. <a href="/write-for-us.html" style="color:var(--wesper-red); text-decoration:underline;">Submit an article</a>.</p>';
         return;
       }
-      megaPostsEl.innerHTML = display.map((a) => {
-        const thumb = a.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80';
-        return `
-          <article class="mega-post-card">
-            <a href="/blog/${encodeURIComponent(a.slug)}/" class="mega-post-thumb">
-              <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
-            </a>
-            <span class="mega-post-cat">${escapeHtml(a.category_name || a.category_slug)}</span>
-            <h4 class="mega-post-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></h4>
-            <div class="mega-post-meta">By ${escapeHtml(a.author_name)} &middot; ${formatArticleDate(a.published_at || a.created_at)}</div>
-          </article>
-        `;
-      }).join('');
+      const slice = source.slice(megaOffset, megaOffset + 4);
+      megaPostsEl.innerHTML = slice.map((a) => `
+        <article>
+          <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-mega-card-thumb" style="display:block;">
+            <img src="${escapeHtml(articleThumb(a, 500))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+          </a>
+          <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+          <h4 style="margin:0 0 6px; font-size:0.92rem; font-weight:700; line-height:1.35;">
+            <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+          </h4>
+          ${authorBylineHtml(a)}
+        </article>
+      `).join('');
     }
-    renderMegaPosts('');
+
+    renderMegaGrid();
     megaCatsEl.querySelectorAll('[data-mega-cat-link]').forEach((link) => {
       link.addEventListener('mouseenter', () => {
         megaCatsEl.querySelectorAll('a').forEach((a) => a.classList.remove('active'));
         link.classList.add('active');
-        renderMegaPosts(link.dataset.megaCatLink);
+        megaCatSlug = link.dataset.megaCatLink;
+        megaOffset = 0;
+        renderMegaGrid();
       });
     });
+
+    if (megaPrevBtn) {
+      megaPrevBtn.addEventListener('click', () => {
+        megaOffset = Math.max(0, megaOffset - 4);
+        renderMegaGrid();
+      });
+    }
+    if (megaNextBtn) {
+      megaNextBtn.addEventListener('click', () => {
+        const pool = megaCatSlug ? cachedRecent.filter((a) => a.category_slug === megaCatSlug) : cachedRecent;
+        const source = pool.length ? pool : cachedRecent;
+        if (megaOffset + 4 < source.length) {
+          megaOffset += 4;
+          renderMegaGrid();
+        }
+      });
+    }
   }
 
-  // Populate Side Drawer Recent Posts & Categories
+  // 3c. Side Drawer Recent Posts & Categories
   const drawerPostsEl = document.querySelector('[data-drawer-recent-posts]');
   if (drawerPostsEl) {
     drawerPostsEl.innerHTML = cachedRecent.length
-      ? cachedRecent.slice(0, 4).map((a) => {
-          const thumb = a.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=300&q=80';
-          return `
-            <div class="sidebar-post-item">
-              <a href="/blog/${encodeURIComponent(a.slug)}/" class="sidebar-post-thumb">
-                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.title)}" loading="lazy" />
-              </a>
-              <div>
-                <span class="mega-post-cat">${escapeHtml(a.category_name || a.category_slug)}</span>
-                <div class="sidebar-post-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></div>
-                <div class="mega-post-meta">${formatArticleDate(a.published_at || a.created_at)}</div>
-              </div>
+      ? cachedRecent.slice(0, 4).map((a) => `
+          <div class="sidebar-post-item" style="border-bottom:1px solid #e5e5e5;">
+            <a href="/blog/${encodeURIComponent(a.slug)}/" class="sidebar-post-thumb" style="border-radius:0;">
+              <img src="${escapeHtml(articleThumb(a, 300))}" alt="${escapeHtml(a.title)}" loading="lazy" />
+            </a>
+            <div>
+              <span class="wesper-cat-label" style="margin-bottom:2px;">${escapeHtml(a.category_name || a.category_slug)}</span>
+              <div class="sidebar-post-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></div>
+              <div class="wesper-meta-line">${escapeHtml(formatArticleDate(a.published_at || a.created_at))}</div>
             </div>
-          `;
-        }).join('')
-      : '<p style="font-size:0.86rem; color:var(--ink-muted);">No published posts yet.</p>';
+          </div>
+        `).join('')
+      : '<p style="font-size:0.86rem; color:#666666;">No published articles yet.</p>';
   }
 
-  // Populate Sidebar Widgets (Popular, Recent, Categories)
-  function renderSidebarPostList(container, items) {
-    if (!container) return;
-    container.innerHTML = items.length
-      ? items.slice(0, 5).map((a) => {
-          const thumb = a.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=300&q=80';
-          return `
-            <div class="sidebar-post-item">
-              <a href="/blog/${encodeURIComponent(a.slug)}/" class="sidebar-post-thumb">
-                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
-              </a>
-              <div>
-                <span class="mega-post-cat">${escapeHtml(a.category_name || a.category_slug)}</span>
-                <div class="sidebar-post-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></div>
-                <div class="mega-post-meta">${formatArticleDate(a.published_at || a.created_at)}</div>
-              </div>
+  // 3d. Wesper Sidebar Widgets (Recent Posts, Trending/Popular, Categories with Black Count Squares)
+  function renderCompactSidebarList(el, list) {
+    if (!el) return;
+    el.innerHTML = list.length
+      ? list.slice(0, 4).map((a) => `
+          <div class="wesper-hero-mini-row" style="grid-template-columns:81px minmax(0,1fr);">
+            <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-hero-mini-thumb" style="width:81px; height:81px;">
+              <img src="${escapeHtml(articleThumb(a, 300))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+            </a>
+            <div>
+              <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label" style="margin-bottom:2px;">${escapeHtml(a.category_name || a.category_slug)}</a>
+              <h4 style="margin:0 0 4px; font-size:0.9rem; font-weight:700; line-height:1.35;">
+                <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+              </h4>
+              <div class="wesper-meta-line">${escapeHtml(formatArticleDate(a.published_at || a.created_at))}</div>
             </div>
-          `;
-        }).join('')
-      : '<p style="font-size:0.88rem; color:var(--ink-muted); margin:0;">No published articles yet.</p>';
+          </div>
+        `).join('')
+      : '<p style="font-size:0.88rem; color:#666666; margin:0;">No published articles yet.</p>';
   }
 
-  document.querySelectorAll('[data-sidebar-popular]').forEach((el) => renderSidebarPostList(el, cachedPopular));
-  document.querySelectorAll('[data-sidebar-recent]').forEach((el) => renderSidebarPostList(el, cachedRecent));
+  document.querySelectorAll('[data-sidebar-recent]').forEach((el) => renderCompactSidebarList(el, cachedRecent));
+  document.querySelectorAll('[data-sidebar-popular]').forEach((el) => renderCompactSidebarList(el, cachedPopular));
   document.querySelectorAll('[data-sidebar-categories]').forEach((el) => {
     el.innerHTML = cachedCategories.map((c) => `
-      <li>
-        <a href="/category/${encodeURIComponent(c.slug)}/" class="sidebar-cat-link">
-          <span>${escapeHtml(c.name)}</span>
-          <span class="sidebar-cat-count">${c.article_count || 0}</span>
-        </a>
-      </li>
+      <a href="/category/${encodeURIComponent(c.slug)}/" class="wesper-cat-row">
+        <span>&rsaquo; ${escapeHtml(c.name)}</span>
+        <span class="wesper-cat-square">${c.article_count || 0}</span>
+      </a>
     `).join('');
   });
 
-  // Homepage Featured Magazine Grid & Category Sections
-  const featuredMagEl = document.querySelector('[data-featured-magazine]');
-  if (featuredMagEl) {
+  // 4. Homepage Wesper Sections (Dynamic from DB, zero hardcoded dummy posts)
+  const storyStripEl = document.querySelector('[data-wesper-story-strip]');
+  if (storyStripEl) {
+    if (cachedRecent.length) {
+      storyStripEl.innerHTML = `<div class="wesper-story-grid">${cachedRecent.slice(0, 4).map((a) => `
+        <article class="wesper-story-item">
+          <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-story-thumb">
+            <img src="${escapeHtml(articleThumb(a, 300))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="eager" />
+          </a>
+          <div>
+            <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label" style="margin-bottom:2px;">${escapeHtml(a.category_name || a.category_slug)}</a>
+            <h3 class="wesper-story-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></h3>
+          </div>
+        </article>
+      `).join('')}</div>`;
+    } else {
+      storyStripEl.style.display = 'none';
+    }
+  }
+
+  const hero3ColEl = document.querySelector('[data-wesper-hero]');
+  if (hero3ColEl) {
     if (cachedRecent.length > 0) {
-      const lead = cachedRecent[0];
-      const supporting = cachedRecent.slice(1, 4);
-      const leadThumb = lead.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80';
-      featuredMagEl.innerHTML = `
-        <div class="featured-magazine-grid">
-          <article class="featured-lead-card">
-            <a href="/blog/${encodeURIComponent(lead.slug)}/" class="featured-lead-thumb">
-              <img src="${escapeHtml(leadThumb)}" alt="${escapeHtml(lead.image_alt || lead.title)}" loading="eager" />
-            </a>
-            <div class="featured-lead-body">
-              <a href="/category/${encodeURIComponent(lead.category_slug)}/" class="article-cat-tag">${escapeHtml(lead.category_name || lead.category_slug)}</a>
-              <h2 class="featured-lead-title"><a href="/blog/${encodeURIComponent(lead.slug)}/">${escapeHtml(lead.title)}</a></h2>
-              <p class="article-card-excerpt">${escapeHtml(lead.excerpt)}</p>
-              <div class="article-card-meta">
-                <span>By ${lead.author_username ? `<a href="/author/${encodeURIComponent(lead.author_username)}/" style="color:var(--brand-blue); font-weight:600;">${escapeHtml(lead.author_name)}</a>` : escapeHtml(lead.author_name)}</span>
-                <span>${formatArticleDate(lead.published_at || lead.created_at)} &middot; ${lead.read_time_min || 5} min read</span>
-              </div>
-            </div>
-          </article>
-          <div class="featured-stack">
-            ${supporting.length ? supporting.map((a) => {
-              const t = a.featured_image || 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80';
-              return `
-                <article class="featured-mini-card">
-                  <a href="/blog/${encodeURIComponent(a.slug)}/" class="featured-mini-thumb">
-                    <img src="${escapeHtml(t)}" alt="${escapeHtml(a.image_alt || a.title)}" loading="eager" />
-                  </a>
-                  <div>
-                    <a href="/category/${encodeURIComponent(a.category_slug)}/" class="article-cat-tag">${escapeHtml(a.category_name || a.category_slug)}</a>
-                    <h3 class="featured-mini-title"><a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a></h3>
-                    <div class="mega-post-meta">By ${escapeHtml(a.author_name)} &middot; ${formatArticleDate(a.published_at || a.created_at)}</div>
-                  </div>
-                </article>
-              `;
-            }).join('') : `
-              <div class="sidebar-widget" style="height:100%; display:flex; flex-direction:column; justify-content:center;">
-                <span class="eyebrow">Write for ReadMint</span>
-                <h3 style="margin:0 0 8px;">Share Your Industry Insights</h3>
-                <p style="margin:0 0 16px; color:var(--ink-secondary); font-size:0.94rem;">Contribute original guides across Technology, AI, Business, Marketing, Education, and more.</p>
-                <a href="/write-for-us.html" class="btn btn-primary btn-sm" style="align-self:flex-start;">Become a Contributor</a>
-              </div>
-            `}
+      const center = cachedRecent[0];
+      const leftPosts = cachedRecent.slice(1, 3);
+      const rightPosts = cachedRecent.slice(3, 9);
+      hero3ColEl.innerHTML = `
+        <div class="wesper-hero-3col">
+          <div class="wesper-hero-left">
+            ${(leftPosts.length ? leftPosts : [center]).map((a) => `
+              <article>
+                <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-hero-card-thumb" style="display:block;">
+                  <img src="${escapeHtml(articleThumb(a, 600))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="eager" />
+                </a>
+                <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+                <h3 style="margin:0 0 6px; font-size:1.05rem; font-weight:800; line-height:1.3;">
+                  <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+                </h3>
+                ${authorBylineHtml(a)}
+              </article>
+            `).join('')}
+          </div>
+
+          <div class="wesper-hero-center">
+            <article>
+              <a href="/blog/${encodeURIComponent(center.slug)}/" class="wesper-hero-center-thumb" style="display:block;">
+                <img src="${escapeHtml(articleThumb(center, 1000))}" alt="${escapeHtml(center.image_alt || center.title)}" loading="eager" />
+              </a>
+              <a href="/category/${encodeURIComponent(center.category_slug)}/" class="wesper-cat-label">${escapeHtml(center.category_name || center.category_slug)}</a>
+              <h1 class="wesper-hero-center-title"><a href="/blog/${encodeURIComponent(center.slug)}/">${escapeHtml(center.title)}</a></h1>
+              <p class="wesper-list-excerpt" style="max-width:480px; margin:0 auto 12px;">${escapeHtml(center.excerpt)}</p>
+              ${authorBylineHtml(center)}
+            </article>
+          </div>
+
+          <div class="wesper-hero-right">
+            ${(rightPosts.length ? rightPosts : cachedRecent.slice(0, 6)).map((a) => `
+              <article class="wesper-hero-mini-row">
+                <div>
+                  <h3 style="margin:0 0 6px; font-size:0.9rem; font-weight:700; line-height:1.35;">
+                    <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+                  </h3>
+                  <div class="wesper-meta-line">${escapeHtml(formatArticleDate(a.published_at || a.created_at))}</div>
+                </div>
+                <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-hero-mini-thumb">
+                  <img src="${escapeHtml(articleThumb(a, 300))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="eager" />
+                </a>
+              </article>
+            `).join('')}
           </div>
         </div>
       `;
     } else {
-      featuredMagEl.innerHTML = `
-        <div class="sidebar-widget" style="text-align:center; padding:40px 24px;">
-          <span class="eyebrow">Fresh Reads. New Perspectives.</span>
-          <h2 style="margin:0 0 10px;">Welcome to ReadMint</h2>
-          <p style="max-width:600px; margin:0 auto 18px; color:var(--ink-secondary);">
-            Our editorial platform covers Technology, Artificial Intelligence, Software &amp; Development, Digital Marketing, Business, Education, and Gaming. Publish your first article from the Contributor or Super Admin dashboard.
+      hero3ColEl.innerHTML = `
+        <div style="text-align:center; padding:48px 20px; border:1px solid var(--wesper-border); background:#ffffff;">
+          <span class="wesper-cat-label">READMINT EDITORIAL</span>
+          <h1 style="margin:0 0 12px; font-size:2rem; font-weight:800;">Fresh Reads. New Perspectives.</h1>
+          <p style="max-width:580px; margin:0 auto 22px; color:#666666;">
+            Welcome to ReadMint. Publish articles from the Contributor or Super Admin dashboard to populate the Featured Hero, Top Story, Popular Articles, and Category sections dynamically.
           </p>
           <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-            <a href="/write-for-us.html" class="btn btn-primary">Write for Us</a>
-            <a href="/login/" class="btn btn-outline">Contributor Sign In</a>
+            <a href="/write-for-us.html" class="wesper-subscribe-btn">Write for Us</a>
+            <a href="/login/" class="btn btn-outline" style="border-radius:0;">Login / Register</a>
           </div>
         </div>
       `;
     }
   }
 
-  const catSectionsEl = document.querySelector('[data-category-sections]');
-  if (catSectionsEl && cachedCategories.length) {
-    const activeCats = cachedCategories.filter((c) => (c.article_count || 0) > 0);
-    if (activeCats.length) {
-      catSectionsEl.innerHTML = activeCats.slice(0, 6).map((c) => {
-        const catPosts = cachedRecent.filter((a) => a.category_slug === c.slug).slice(0, 3);
-        if (!catPosts.length) return '';
-        return `
-          <section class="category-block">
-            <div class="section-header">
-              <h2 class="section-title" style="font-size:1.35rem;">${escapeHtml(c.name)}</h2>
-              <a href="/category/${encodeURIComponent(c.slug)}/" class="section-link">More in ${escapeHtml(c.name)} &rarr;</a>
-            </div>
-            <div class="articles-grid" style="grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));">
-              ${catPosts.map(renderArticleCardHtml).join('')}
-            </div>
-          </section>
-        `;
-      }).join('');
-    }
+  const topStoryEl = document.querySelector('[data-wesper-top-story]');
+  if (topStoryEl && cachedRecent.length) {
+    topStoryEl.innerHTML = `
+      <div class="wesper-rule-heading"><h2>Top Story</h2></div>
+      <div class="wesper-5col-grid">
+        ${cachedRecent.slice(0, 10).map((a) => `
+          <article>
+            <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-grid-thumb-43" style="display:block;">
+              <img src="${escapeHtml(articleThumb(a, 500))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+            </a>
+            <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+            <h3 style="margin:0 0 6px; font-size:0.94rem; font-weight:700; line-height:1.35;">
+              <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+            </h3>
+            <div class="wesper-meta-line">${escapeHtml(formatArticleDate(a.published_at || a.created_at))}</div>
+          </article>
+        `).join('')}
+      </div>
+    `;
   }
 
-  // 4. Dynamic Blog Feed (Homepage & Category / Tag Archive Page with Pagination)
-  const articlesGrid = document.querySelector('[data-articles-grid]');
-  const filterPills = Array.from(document.querySelectorAll('[data-filter-category]'));
-  const searchForms = Array.from(document.querySelectorAll('[data-search-form]'));
+  const popularSplitEl = document.querySelector('[data-wesper-popular-split]');
+  if (popularSplitEl && cachedPopular.length) {
+    const mainPop = cachedPopular[0];
+    const subPop = cachedPopular.slice(1, 5);
+    popularSplitEl.innerHTML = `
+      <div class="wesper-rule-heading"><h2>Popular Articles</h2></div>
+      <div class="wesper-popular-split">
+        <article>
+          <a href="/blog/${encodeURIComponent(mainPop.slug)}/" class="wesper-hero-center-thumb" style="display:block;">
+            <img src="${escapeHtml(articleThumb(mainPop, 900))}" alt="${escapeHtml(mainPop.image_alt || mainPop.title)}" loading="lazy" />
+          </a>
+          <a href="/category/${encodeURIComponent(mainPop.category_slug)}/" class="wesper-cat-label">${escapeHtml(mainPop.category_name || mainPop.category_slug)}</a>
+          <h3 style="margin:4px 0 10px; font-size:1.45rem; font-weight:800; line-height:1.28;">
+            <a href="/blog/${encodeURIComponent(mainPop.slug)}/">${escapeHtml(mainPop.title)}</a>
+          </h3>
+          <p class="wesper-list-excerpt">${escapeHtml(mainPop.excerpt)}</p>
+          ${authorBylineHtml(mainPop)}
+        </article>
+        <div class="wesper-popular-2x2">
+          ${subPop.map((a) => `
+            <article>
+              <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-grid-thumb-43" style="display:block;">
+                <img src="${escapeHtml(articleThumb(a, 500))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+              </a>
+              <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label">${escapeHtml(a.category_name || a.category_slug)}</a>
+              <h3 style="margin:0 0 6px; font-size:0.96rem; font-weight:700; line-height:1.35;">
+                <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+              </h3>
+              ${authorBylineHtml(a)}
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  const miniGridEl = document.querySelector('[data-wesper-mini-grid]');
+  if (miniGridEl && cachedRecent.length > 4) {
+    miniGridEl.innerHTML = `<div class="wesper-4col-mini-grid">${cachedRecent.slice(0, 8).map((a) => `
+      <article class="wesper-mini-square-item">
+        <a href="/blog/${encodeURIComponent(a.slug)}/" class="wesper-mini-square-thumb">
+          <img src="${escapeHtml(articleThumb(a, 300))}" alt="${escapeHtml(a.image_alt || a.title)}" loading="lazy" />
+        </a>
+        <div>
+          <a href="/category/${encodeURIComponent(a.category_slug)}/" class="wesper-cat-label" style="margin-bottom:2px;">${escapeHtml(a.category_name || a.category_slug)}</a>
+          <h4 style="margin:0 0 4px; font-size:0.86rem; font-weight:700; line-height:1.35;">
+            <a href="/blog/${encodeURIComponent(a.slug)}/">${escapeHtml(a.title)}</a>
+          </h4>
+          <div class="wesper-meta-line">${escapeHtml(formatArticleDate(a.published_at || a.created_at))}</div>
+        </div>
+      </article>
+    `).join('')}</div>`;
+  }
+
+  // 5. Dynamic Horizontal List Feed (Homepage Latest News & Category/Tag Archive)
+  const listFeedEl = document.querySelector('[data-wesper-list-feed]');
   const emptyState = document.querySelector('[data-empty-state]');
   const categoryHeading = document.querySelector('[data-category-heading]');
   const categoryDescEl = document.querySelector('[data-category-description]');
   const paginationEl = document.querySelector('[data-pagination]');
+  const loadMoreBtn = document.querySelector('[data-load-more-btn]');
 
-  if (articlesGrid) {
+  if (listFeedEl) {
     const params = new URLSearchParams(window.location.search);
     let activeCat = (params.get('cat') || 'all').toLowerCase();
     let activeTag = (params.get('tag') || '').toLowerCase();
     let activeQ = (params.get('q') || '').trim();
     let activePage = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
+    const pageSize = 8;
 
     if (window.location.pathname.startsWith('/category/')) {
       const seg = window.location.pathname.replace('/category/', '').replace(/\/+$/, '').trim();
@@ -419,38 +474,42 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (activeQ) inp.value = activeQ;
     });
 
-    async function loadAndRenderArticles() {
+    async function loadFeed(append = false) {
       const query = new URLSearchParams();
       if (activeCat && activeCat !== 'all') query.set('cat', activeCat);
       if (activeTag) query.set('tag', activeTag);
       if (activeQ) query.set('q', activeQ);
       query.set('page', String(activePage));
-      query.set('limit', '9');
+      query.set('limit', String(pageSize));
 
       try {
         const { articles, totalPages, page } = await apiFetch(`/api/articles?${query.toString()}`);
-        articlesGrid.innerHTML = articles.map(renderArticleCardHtml).join('');
+        const html = articles.map(renderWesperListCardHtml).join('');
+        listFeedEl.innerHTML = append ? (listFeedEl.innerHTML + html) : html;
 
         if (emptyState) {
-          emptyState.style.display = articles.length === 0 ? 'block' : 'none';
+          emptyState.style.display = !append && articles.length === 0 ? 'block' : 'none';
+        }
+
+        if (loadMoreBtn) {
+          loadMoreBtn.style.display = page < totalPages ? 'inline-flex' : 'none';
         }
 
         if (paginationEl) {
           if (totalPages > 1) {
-            let btns = `<button type="button" class="page-btn" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>&larr; Prev</button>`;
+            let btns = '';
             for (let i = 1; i <= totalPages; i++) {
-              btns += `<button type="button" class="page-btn ${i === page ? 'active' : ''}" data-page="${i}">${i}</button>`;
+              btns += `<button type="button" class="wesper-page-circle ${i === page ? 'active' : ''}" data-page="${i}">${i}</button>`;
             }
-            btns += `<button type="button" class="page-btn" data-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next &rarr;</button>`;
+            if (page < totalPages) {
+              btns += `<button type="button" class="wesper-page-circle" data-page="${page + 1}" aria-label="Next page">&rsaquo;</button>`;
+            }
             paginationEl.innerHTML = btns;
             paginationEl.querySelectorAll('[data-page]').forEach((btn) => {
               btn.addEventListener('click', () => {
-                const nextP = parseInt(btn.dataset.page, 10);
-                if (nextP >= 1 && nextP <= totalPages) {
-                  activePage = nextP;
-                  loadAndRenderArticles();
-                  articlesGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
+                activePage = parseInt(btn.dataset.page, 10);
+                loadFeed(false);
+                listFeedEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
               });
             });
           } else {
@@ -458,27 +517,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
 
-        filterPills.forEach((pill) => {
-          pill.classList.toggle('active', (pill.dataset.filterCategory || 'all').toLowerCase() === activeCat);
-        });
-
         if (categoryHeading) {
           const matchedCat = cachedCategories.find((c) => c.slug === activeCat);
-          const activePill = filterPills.find(
-            (p) => (p.dataset.filterCategory || '').toLowerCase() === activeCat
-          );
           if (activeQ) {
-            categoryHeading.textContent = `Search results for "${activeQ}"`;
+            categoryHeading.textContent = `Search: "${activeQ}"`;
           } else if (activeTag) {
             categoryHeading.textContent = `Tag: #${activeTag}`;
           } else if (matchedCat && activeCat !== 'all') {
             categoryHeading.textContent = matchedCat.name;
             if (categoryDescEl) categoryDescEl.textContent = matchedCat.description || '';
             document.title = `${matchedCat.name} — ReadMint`;
-          } else if (activePill && activeCat !== 'all') {
-            categoryHeading.textContent = `${activePill.textContent} Articles`;
-          } else if (window.location.pathname.includes('category.html') || window.location.pathname.startsWith('/blog')) {
-            categoryHeading.textContent = 'All Published Articles';
+            const bcLabel = document.querySelector('[data-breadcrumb-current]');
+            if (bcLabel) bcLabel.textContent = matchedCat.name;
           }
         }
       } catch (err) {
@@ -486,33 +536,17 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
-    filterPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        activeCat = (pill.dataset.filterCategory || 'all').toLowerCase();
-        activeTag = '';
-        activePage = 1;
-        loadAndRenderArticles();
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        activePage += 1;
+        loadFeed(true);
       });
-    });
+    }
 
-    searchForms.forEach((form) => {
-      form.addEventListener('submit', (e) => {
-        if (window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname.includes('category.html') || window.location.pathname.startsWith('/blog')) {
-          e.preventDefault();
-          const input = form.querySelector('[data-search-input]');
-          activeQ = input ? input.value.trim() : '';
-          activePage = 1;
-          loadAndRenderArticles();
-          const sec = document.getElementById('featured-articles') || articlesGrid;
-          if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    });
-
-    loadAndRenderArticles();
+    loadFeed(false);
   }
 
-  // 5. Contact Form Submission
+  // 6. Contact Form Submission
   const contactForm = document.querySelector('[data-contact-form]');
   if (contactForm) {
     const statusBox = contactForm.querySelector('[data-form-status]');
@@ -525,7 +559,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           body: JSON.stringify({
             name: contactForm.querySelector('#contact-name').value,
             email: contactForm.querySelector('#contact-email').value,
-            subject: contactForm.querySelector('#contact-subject').value,
+            subject: (contactForm.querySelector('#contact-subject') || {}).value || 'Website Enquiry',
             message: contactForm.querySelector('#contact-message').value,
             website: (contactForm.querySelector('#contact-website') || {}).value || ''
           })
@@ -540,7 +574,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 6. Newsletter Form (Real Backend Persistence)
+  // 7. Newsletter Form
   document.querySelectorAll('[data-newsletter-form]').forEach((form) => {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -566,7 +600,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // 7. Route logged-in contributors directly to their dashboard from Write for Us CTAs
+  // 8. Route logged-in contributors directly to their dashboard from Write for Us CTAs
   if (currentUser) {
     const dest = currentUser.role === 'super_admin' ? '/admin.html' : '/dashboard.html';
     document.querySelectorAll('[data-contributor-cta]').forEach((el) => {
@@ -580,26 +614,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // 8. Initialize FAQ Accordions & On-This-Page ScrollSpy
-  if (typeof window.initFaqAccordions === 'function') {
-    window.initFaqAccordions();
-  }
-  if (typeof window.initScrollSpy === 'function') {
-    window.initScrollSpy();
-  }
+  if (typeof window.initFaqAccordions === 'function') window.initFaqAccordions();
+  if (typeof window.initScrollSpy === 'function') window.initScrollSpy();
 });
 
 window.initFaqAccordions = function initFaqAccordions() {
   document.querySelectorAll('[data-faq-accordion]').forEach((accordion) => {
     if (accordion.dataset.faqBound === '1') return;
     accordion.dataset.faqBound = '1';
-
     const items = Array.from(accordion.querySelectorAll('.faq-accordion-item'));
     items.forEach((item) => {
       const trigger = item.querySelector('.faq-accordion-trigger');
       const icon = item.querySelector('.faq-accordion-icon');
       if (!trigger) return;
-
       trigger.addEventListener('click', () => {
         const isOpen = item.classList.contains('open');
         items.forEach((other) => {
@@ -609,7 +636,6 @@ window.initFaqAccordions = function initFaqAccordions() {
           if (t) t.setAttribute('aria-expanded', 'false');
           if (ic) ic.textContent = '+';
         });
-
         if (!isOpen) {
           item.classList.add('open');
           trigger.setAttribute('aria-expanded', 'true');
@@ -623,29 +649,21 @@ window.initFaqAccordions = function initFaqAccordions() {
 window.initScrollSpy = function initScrollSpy() {
   const tocLinks = Array.from(document.querySelectorAll('.toc-link[href^="#"]'));
   if (!tocLinks.length) return;
-
-  const sections = tocLinks
-    .map((link) => {
-      const id = link.getAttribute('href').slice(1);
-      const target = document.getElementById(id);
-      return target ? { link, target } : null;
-    })
-    .filter(Boolean);
-
+  const sections = tocLinks.map((link) => {
+    const id = link.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    return target ? { link, target } : null;
+  }).filter(Boolean);
   if (!sections.length) return;
-
   function updateActive() {
     const scrollPos = window.scrollY + 170;
     let current = sections[0];
     for (const item of sections) {
-      if (item.target.offsetTop <= scrollPos) {
-        current = item;
-      }
+      if (item.target.offsetTop <= scrollPos) current = item;
     }
     tocLinks.forEach((l) => l.classList.remove('active'));
     current.link.classList.add('active');
   }
-
   window.addEventListener('scroll', updateActive, { passive: true });
   updateActive();
 };

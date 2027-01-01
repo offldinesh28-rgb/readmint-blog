@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReadMint — Multi-Author Magazine &amp; Guest Posting Platform</title>
-  <meta name="description" content="ReadMint is a multi-category magazine covering Technology, Artificial Intelligence, Software & Development, Digital Marketing, Business, Education, Gaming, and more." />
+  <title>ReadMint — Multi-Author Magazine &amp; Editorial Platform</title>
+  <meta name="description" content="ReadMint is a multi-category magazine covering Technology, Artificial Intelligence, Software & Development, Digital Marketing, Business, Education, and Gaming." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://readmint-blog.vercel.app/" />
 
@@ -46,7 +46,7 @@
   </script>
 </head>
 <body id="top">
-  <!-- Side Drawer -->
+  <!-- Slide-Over Side Drawer (Side_Menu_Reference) -->
   <div class="side-drawer-backdrop" data-side-drawer-backdrop></div>
   <aside class="side-drawer" data-side-drawer aria-hidden="true" aria-label="Slide Navigation">
     <div class="side-drawer-head">
@@ -58,90 +58,108 @@
       <li><a href="/blog/">Latest Articles</a></li>
       <li><a href="/category/technology/">Technology</a></li>
       <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
-      <li><a href="/category/business-entrepreneurship/">Business &amp; Entrepreneurship</a></li>
+      <li><a href="/category/business-entrepreneurship/">Business</a></li>
       <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
       <li><a href="/about-us/">About Us</a></li>
       <li><a href="/write-for-us.html">Write for Us</a></li>
       <li><a href="/contact-us/">Contact Us</a></li>
       <li><a href="/login/">Login / Register</a></li>
     </ul>
-    <h3 class="sidebar-widget-title">Recent Posts</h3>
+    <div class="wesper-side-heading" style="margin-bottom:14px;"><h3>Recent Posts</h3></div>
     <div class="sidebar-post-list" data-drawer-recent-posts></div>
   </aside>
 
-  <header class="site-header">
-    <!-- Top Utility Bar -->
-    <div class="header-utility-bar">
-      <div class="container header-utility-inner">
-        <ul class="header-utility-links">
+  <!-- Header (Header_Reference & Mega_Menu_Reference) -->
+  <header class="wesper-header">
+    <div class="wesper-topbar">
+      <div class="wesper-container wesper-topbar-inner">
+        <ul class="wesper-topbar-links">
           <li><a href="/about-us/">About Us</a></li>
           <li><a href="/write-for-us.html">Write for Us</a></li>
-          <li><a href="/contact-us/">Contact Us</a></li>
+          <li><a href="/contact-us/">Contact</a></li>
+          <li><a href="/login/">Contributor Portal</a></li>
         </ul>
-        <div class="header-utility-right">
-          <span data-current-date></span>
-        </div>
+        <div data-current-date></div>
       </div>
     </div>
 
-    <!-- Brand Bar -->
-    <div class="header-brand-bar">
-      <div class="container header-brand-inner">
-        <div class="header-brand-left">
-          <a href="#newsletter-widget" class="btn btn-primary btn-sm">Subscribe</a>
+    <div class="wesper-masthead">
+      <div class="wesper-container wesper-masthead-inner">
+        <div class="wesper-masthead-left">
+          <a href="#footer-subscribe" class="wesper-subscribe-btn">Subscribe</a>
         </div>
-        <div class="header-brand-center">
-          <a href="/" class="brand-logo" aria-label="ReadMint Home">
+        <div style="display:flex; justify-content:center;">
+          <a href="/" class="brand-logo" style="font-size:1.85rem;" aria-label="ReadMint Home">
             <span>Read</span><span class="brand-badge">Mint</span>
           </a>
         </div>
-        <div class="header-brand-right header-actions">
-          <a href="/login/" class="signin-link">Login / Register</a>
-          <a href="/write-for-us.html" class="btn btn-primary btn-sm">Write for Us</a>
-          <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-label="Toggle menu" data-menu-toggle>Menu</button>
+        <div class="wesper-social-icons">
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="Facebook">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="X">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="Instagram">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- Main Navigation & Mega Menu -->
-    <nav class="header-nav-bar" aria-label="Primary Navigation">
-      <div class="container header-nav-bar-inner">
-        <button type="button" class="drawer-trigger-btn" data-side-drawer-toggle aria-label="Open side menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <nav class="wesper-navbar" aria-label="Primary Navigation">
+      <div class="wesper-container wesper-navbar-inner">
+        <button type="button" class="wesper-icon-btn" data-side-drawer-toggle aria-label="Open side menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
 
-        <div class="header-nav-inner" data-nav-container>
-          <ul class="nav-primary">
-            <li><a href="/" class="active">Home</a></li>
-            <li class="nav-mega-trigger">
-              <a href="/blog/">Categories &#9662;</a>
-              <div class="mega-menu-panel">
-                <div class="container mega-menu-grid">
-                  <ul class="mega-menu-cats" data-mega-cats></ul>
-                  <div class="mega-menu-posts" data-mega-posts></div>
+        <ul class="wesper-nav-list" data-nav-container>
+          <li><a href="/" class="active">Home</a></li>
+          <li class="nav-mega-trigger">
+            <a href="/blog/">Categories <span style="font-size:0.68rem;">&#9662;</span></a>
+            <div class="wesper-mega-panel">
+              <div class="wesper-container wesper-mega-grid">
+                <ul class="wesper-mega-cats" data-mega-cats></ul>
+                <div>
+                  <div class="wesper-mega-posts" data-mega-posts></div>
+                  <div class="wesper-mega-arrows">
+                    <button type="button" class="wesper-mega-arrow-btn" data-mega-prev aria-label="Previous">&lsaquo;</button>
+                    <button type="button" class="wesper-mega-arrow-btn" data-mega-next aria-label="Next">&rsaquo;</button>
+                  </div>
                 </div>
               </div>
-            </li>
-            <li><a href="/blog/">Latest Articles</a></li>
-            <li><a href="/category/technology/">Technology</a></li>
-            <li><a href="/category/business-entrepreneurship/">Business</a></li>
-            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
-            <li><a href="/about-us/">About Us</a></li>
-            <li><a href="/contact-us/">Contact Us</a></li>
-          </ul>
-        </div>
+            </div>
+          </li>
+          <li><a href="/blog/">Latest Articles</a></li>
+          <li><a href="/category/technology/">Technology</a></li>
+          <li><a href="/category/business-entrepreneurship/">Business</a></li>
+          <li><a href="/category/digital-marketing/">Marketing</a></li>
+          <li><a href="/about-us/">About Us</a></li>
+          <li><a href="/contact-us/">Contact</a></li>
+        </ul>
 
-        <button type="button" class="drawer-trigger-btn" data-search-toggle aria-expanded="false" aria-label="Toggle search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
+        <div class="wesper-nav-right">
+          <span data-auth-slot>
+            <a href="/login/" class="wesper-icon-btn" aria-label="Sign in or Register" title="Login / Register">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </a>
+          </span>
+          <button type="button" class="wesper-icon-btn" data-search-toggle aria-expanded="false" aria-label="Search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button class="mobile-menu-toggle" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
+        </div>
       </div>
 
       <div class="header-search-bar" data-search-bar>
-        <div class="container">
-          <form action="/blog/" method="get" role="search" data-search-form>
+        <div class="wesper-container">
+          <form action="/blog/" method="get" role="search">
             <label for="header-search-input" class="sr-only">Search articles</label>
-            <input id="header-search-input" name="q" type="search" placeholder="Search articles, categories, or authors..." data-search-input />
-            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            <input id="header-search-input" name="q" type="search" placeholder="Type to search..." />
+            <button type="submit" class="wesper-subscribe-btn">Search</button>
           </form>
         </div>
       </div>
@@ -149,144 +167,119 @@
   </header>
 
   <main>
-    <!-- Featured Articles Hero -->
-    <section class="magazine-hero" aria-label="Featured Articles">
-      <div class="container">
-        <div data-featured-magazine></div>
-      </div>
+    <!-- 1. Top 4-Column Story Strip -->
+    <section class="wesper-story-strip" aria-label="Top Stories Strip">
+      <div class="wesper-container" data-wesper-story-strip></div>
     </section>
 
-    <!-- Main 2-Column Magazine Body + Sidebar -->
-    <section id="featured-articles" class="magazine-main-layout">
-      <div class="container magazine-columns">
+    <!-- 2. 3-Column Hero Section (25% / 50% / 25%) -->
+    <section class="wesper-hero-section" aria-label="Featured Articles">
+      <div class="wesper-container" data-wesper-hero></div>
+    </section>
+
+    <!-- 3. TOP STORY (5-Column Grid) -->
+    <section class="wesper-container" data-wesper-top-story aria-label="Top Story"></section>
+
+    <!-- 4. POPULAR ARTICLES (50/50 Split) -->
+    <section class="wesper-container" data-wesper-popular-split aria-label="Popular Articles"></section>
+
+    <!-- 5. Compact 4x2 Mini Grid -->
+    <section class="wesper-container" data-wesper-mini-grid aria-label="More Highlights"></section>
+
+    <!-- 6. LATEST NEWS + Sticky Right Sidebar -->
+    <section class="wesper-main-sidebar-layout">
+      <div class="wesper-container wesper-main-sidebar-grid">
         <div>
-          <div class="section-header">
-            <h1 class="section-title" data-category-heading style="font-size:1.65rem;">Latest Articles</h1>
-            <a href="/blog/" class="section-link">View all articles &rarr;</a>
-          </div>
-
-          <div class="filter-bar" role="tablist" aria-label="Filter articles by category">
-            <button type="button" class="filter-pill active" data-filter-category="all">All Topics</button>
-            <button type="button" class="filter-pill" data-filter-category="technology">Technology</button>
-            <button type="button" class="filter-pill" data-filter-category="artificial-intelligence">Artificial Intelligence</button>
-            <button type="button" class="filter-pill" data-filter-category="software-development">Software &amp; Dev</button>
-            <button type="button" class="filter-pill" data-filter-category="digital-marketing">Digital Marketing</button>
-            <button type="button" class="filter-pill" data-filter-category="business-entrepreneurship">Business</button>
-            <button type="button" class="filter-pill" data-filter-category="education">Education</button>
-            <button type="button" class="filter-pill" data-filter-category="gaming">Gaming</button>
-          </div>
-
-          <div class="articles-grid" data-articles-grid style="grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));"></div>
-
-          <p data-empty-state style="display:none; margin-top:24px; color:var(--ink-secondary);">
-            No published articles matched this filter yet. <a href="/write-for-us.html" style="color:var(--brand-blue); text-decoration:underline;">Write an article for ReadMint</a>.
+          <div class="wesper-side-heading"><h2>Latest News</h2></div>
+          <div class="wesper-list-feed" data-wesper-list-feed></div>
+          <p data-empty-state style="display:none; color:#666666; padding:24px 0;">
+            No published articles yet. <a href="/write-for-us.html" style="color:var(--wesper-red); text-decoration:underline;">Write an article for ReadMint</a>.
           </p>
-
-          <div class="pagination-bar" data-pagination></div>
-
-          <!-- Category-Based Sections -->
-          <div data-category-sections></div>
+          <div style="text-align:center; margin-top:32px;">
+            <button type="button" class="wesper-subscribe-btn" data-load-more-btn style="display:none;">Load More</button>
+          </div>
         </div>
 
-        <!-- Sticky Right Sidebar -->
-        <aside class="magazine-sidebar" aria-label="Sidebar">
-          <div class="sidebar-widget">
-            <h2 class="sidebar-widget-title">Popular Articles</h2>
-            <div class="sidebar-post-list" data-sidebar-popular></div>
+        <aside class="wesper-sidebar" aria-label="Homepage Sidebar">
+          <div>
+            <div class="wesper-side-heading"><h3>Trending Now</h3></div>
+            <div style="display:grid; gap:14px;" data-sidebar-popular></div>
           </div>
 
-          <div class="sidebar-widget">
-            <h2 class="sidebar-widget-title">Recent Posts</h2>
-            <div class="sidebar-post-list" data-sidebar-recent></div>
-          </div>
-
-          <div class="sidebar-widget">
-            <h2 class="sidebar-widget-title">Categories</h2>
-            <ul class="sidebar-cat-list" data-sidebar-categories></ul>
-          </div>
-
-          <div id="newsletter-widget" class="sidebar-widget" style="background:var(--bg-navy); color:#ffffff; border-color:var(--bg-navy);">
-            <h2 class="sidebar-widget-title" style="color:#ffffff; border-bottom-color:rgba(255,255,255,0.2);">Newsletter</h2>
-            <p style="font-size:0.88rem; color:#cbd5e1; margin:0 0 14px;">
-              Subscribe to receive fresh articles and practical insights directly in your inbox.
-            </p>
-            <form data-newsletter-form style="display:grid; gap:10px;">
-              <label for="sidebar-newsletter-email" class="sr-only">Email address</label>
-              <input id="sidebar-newsletter-email" type="email" placeholder="you@example.com" required style="height:40px; padding:0 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#ffffff;" />
-              <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Subscribe</button>
-              <div class="form-status" data-form-status role="status" aria-live="polite"></div>
-            </form>
+          <div>
+            <div class="wesper-side-heading"><h3>Categories</h3></div>
+            <div data-sidebar-categories></div>
           </div>
         </aside>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
+  <!-- Footer (Footer_Reference: #000000, 3 Columns + Consent Checkbox) -->
+  <footer class="wesper-footer" id="footer-subscribe">
+    <div class="wesper-container">
+      <div class="wesper-footer-3col">
         <div>
-          <a href="/" class="brand-logo brand-logo--light">
-            <span>Read</span><span class="brand-badge">Mint</span>
-          </a>
-          <p class="footer-desc">
-            ReadMint is an independent multi-author knowledge and publishing platform sharing fresh perspectives across Technology, AI, Software, Digital Marketing, Business, Education, and Gaming.
-          </p>
-          <ul class="footer-links" style="margin-top:14px;">
-            <li><a href="tel:+916385531290">+91 6385531290</a></li>
-            <li><a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-heading">Categories</h3>
-          <ul class="footer-links">
-            <li><a href="/category/technology/">Technology</a></li>
-            <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
-            <li><a href="/category/software-development/">Software &amp; Development</a></li>
-            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
-            <li><a href="/category/business-entrepreneurship/">Business &amp; Entrepreneurship</a></li>
-            <li><a href="/category/education/">Education</a></li>
-            <li><a href="/category/gaming/">Gaming</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-heading">Useful Links</h3>
-          <ul class="footer-links">
+          <h3 class="wesper-footer-title">Help / Support</h3>
+          <ul class="wesper-footer-2col-links">
             <li><a href="/about-us/">About Us</a></li>
             <li><a href="/write-for-us.html">Write for Us</a></li>
             <li><a href="/contact-us/">Contact Us</a></li>
+            <li><a href="/about-us/#our-editorial-standards">Editorial Standards</a></li>
+            <li><a href="/write-for-us.html#dofollow-policy">DoFollow Policy</a></li>
             <li><a href="/privacy-policy.html">Privacy Policy</a></li>
-            <li><a href="/terms.html">Terms and Conditions</a></li>
-            <li><a href="/login/">Login / Register</a></li>
-            <li><a href="/sitemap.xml">Sitemap</a></li>
+            <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="/sitemap.xml">Site Map</a></li>
+            <li><a href="/contributor/login/">Contributor Login</a></li>
+            <li><a href="/super-admin/login/">Super Admin</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="footer-heading">Subscribe Now</h3>
-          <p style="font-size:0.86rem; color:#94a3b8; margin:0 0 12px;">
-            Get the latest articles and editorial picks delivered weekly.
+          <h3 class="wesper-footer-title">Useful Links</h3>
+          <ul class="wesper-footer-2col-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/blog/">Latest Articles</a></li>
+            <li><a href="/category/technology/">Technology</a></li>
+            <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
+            <li><a href="/category/software-development/">Software &amp; Dev</a></li>
+            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
+            <li><a href="/category/business-entrepreneurship/">Business</a></li>
+            <li><a href="/category/education/">Education</a></li>
+            <li><a href="/category/gaming/">Gaming</a></li>
+            <li><a href="/category/cybersecurity/">Cybersecurity</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="wesper-footer-title">Subscribe Now</h3>
+          <p style="font-size:0.88rem; color:#aaaaaa; margin:0 0 16px; line-height:1.6;">
+            Subscribe to our mailing list to receive daily updates direct to your inbox!
           </p>
-          <form data-newsletter-form style="display:grid; gap:10px;">
-            <label for="footer-newsletter-email" class="sr-only">Email address</label>
-            <input id="footer-newsletter-email" type="email" placeholder="Enter E-mail" required style="height:40px; padding:0 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06); color:#ffffff;" />
-            <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+          <form data-newsletter-form>
+            <div class="wesper-footer-sub-form">
+              <label for="footer-newsletter-email" class="sr-only">Email address</label>
+              <input id="footer-newsletter-email" type="email" placeholder="Enter E-mail" required />
+              <button type="submit" class="wesper-subscribe-btn">Subscribe</button>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#aaaaaa; cursor:pointer;">
+              <input type="checkbox" required />
+              <span>I consent to the terms and conditions</span>
+            </label>
             <div class="form-status" data-form-status role="status" aria-live="polite"></div>
           </form>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>&copy; 2027 ReadMint. All rights reserved.</span>
-        <span>
-          <a href="/robots.txt">Robots.txt</a> &middot;
-          <a href="/sitemap.xml">XML Sitemap</a> &middot;
-          <a href="#top" class="footer-back-top">Back to top &uarr;</a>
-        </span>
+      <div class="wesper-footer-bottom">
+        <span>&copy; Copyright 2027 ReadMint. All rights reserved.</span>
+        <div class="wesper-footer-bottom-links">
+          <a href="/about-us/">About Us</a>
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <a href="/contact-us/">Contact Us</a>
+          <a href="#top" class="wesper-backtop-circle" aria-label="Back to top">&uarr;</a>
+        </div>
       </div>
-      <div class="footer-watermark" aria-hidden="true">ReadMint</div>
     </div>
   </footer>
 

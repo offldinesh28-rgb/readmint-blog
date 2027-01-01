@@ -3349,5 +3349,996 @@ select {
   }
 }
 
+/* ==========================================================================
+   Wesper Reference-Matched Editorial System (ReadMint Inter Typography Kept)
+   ========================================================================== */
+
+:root {
+  --wesper-red: #ea2027;
+  --wesper-red-hover: #c8191f;
+  --wesper-ink: #111111;
+  --wesper-muted: #666666;
+  --wesper-surface: #f7f7f7;
+  --wesper-border: #e5e5e5;
+}
+
+.wesper-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.wesper-archive-container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header Reference Match */
+.wesper-header {
+  background: #ffffff;
+  position: relative;
+  z-index: 120;
+}
+
+.wesper-topbar {
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.78rem;
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.wesper-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wesper-topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wesper-topbar-links a {
+  color: #e5e5e5;
+  font-weight: 400;
+}
+
+.wesper-topbar-links a:hover {
+  color: #ffffff;
+}
+
+.wesper-masthead {
+  background: #ffffff;
+  padding: 18px 0;
+}
+
+.wesper-masthead-inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.wesper-subscribe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wesper-red);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border-radius: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.wesper-subscribe-btn:hover {
+  background: var(--wesper-red-hover);
+}
+
+.wesper-social-icons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.wesper-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #111111;
+  transition: color 0.15s ease;
+}
+
+.wesper-social-icon:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-navbar {
+  background: #ffffff;
+  border-top: 2px solid #111111;
+  border-bottom: 1px solid var(--wesper-border);
+  position: relative;
+}
+
+.wesper-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+}
+
+.wesper-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  color: #111111;
+  cursor: pointer;
+}
+
+.wesper-icon-btn:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-nav-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wesper-nav-list > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #111111;
+  padding: 15px 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.wesper-nav-list > li > a:hover,
+.wesper-nav-list > li > a.active {
+  color: #111111;
+  border-bottom-color: #111111;
+}
+
+.wesper-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Mega Menu Reference Match */
+.wesper-mega-panel {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: #ffffff;
+  border-top: 1px solid var(--wesper-border);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+  padding: 28px 0;
+  z-index: 150;
+}
+
+.nav-mega-trigger:hover .wesper-mega-panel,
+.nav-mega-trigger.open .wesper-mega-panel {
+  display: block;
+}
+
+.wesper-mega-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+}
+
+.wesper-mega-cats {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-right: 1px solid var(--wesper-border);
+  padding-right: 20px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.wesper-mega-cats a {
+  display: block;
+  padding: 10px 4px;
+  border-bottom: 1px solid #f1f1f1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #111111;
+}
+
+.wesper-mega-cats a:hover,
+.wesper-mega-cats a.active {
+  color: var(--wesper-red);
+}
+
+.wesper-mega-posts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.wesper-mega-card-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #f1f1f1;
+  margin-bottom: 10px;
+}
+
+.wesper-mega-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesper-mega-arrows {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.wesper-mega-arrow-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--wesper-border);
+  background: #ffffff;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.wesper-mega-arrow-btn:hover {
+  border-color: #111111;
+}
+
+/* Side Drawer Reference Match */
+.side-drawer {
+  transform: translateX(-105%);
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+  border-right: 2px solid var(--wesper-red);
+}
+
+.side-drawer-nav a {
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+/* Category Label & Meta (Text-Only Crimson Red) */
+.wesper-cat-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--wesper-red);
+  margin-bottom: 6px;
+}
+
+.wesper-meta-line {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--wesper-muted);
+}
+
+.wesper-meta-line a,
+.wesper-meta-line strong {
+  color: #111111;
+}
+
+/* Centered Section Heading with Flanking Hairline Rules */
+.wesper-rule-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 44px 0 26px;
+}
+
+.wesper-rule-heading::before,
+.wesper-rule-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--wesper-border);
+}
+
+.wesper-rule-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+/* Left-Aligned Section Heading with Right-Extending Rule */
+.wesper-side-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+}
+
+.wesper-side-heading h2,
+.wesper-side-heading h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.wesper-side-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--wesper-border);
+}
+
+/* Homepage 1: Top 4-Column Story Strip */
+.wesper-story-strip {
+  padding: 26px 0 22px;
+  border-bottom: 1px solid var(--wesper-border);
+}
+
+.wesper-story-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.wesper-story-item {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.wesper-story-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f1f1f1;
+}
+
+.wesper-story-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesper-story-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #111111;
+}
+
+.wesper-story-title a:hover {
+  color: var(--wesper-red);
+}
+
+/* Homepage 2: 3-Column Hero (25% / 50% / 25%) */
+.wesper-hero-section {
+  padding: 28px 0 12px;
+}
+
+.wesper-hero-3col {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.wesper-hero-left {
+  display: grid;
+  gap: 24px;
+  padding-right: 20px;
+  border-right: 1px solid var(--wesper-border);
+}
+
+.wesper-hero-card-thumb {
+  aspect-ratio: 1.45 / 1;
+  overflow: hidden;
+  background: #f1f1f1;
+  margin-bottom: 10px;
+}
+
+.wesper-hero-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesper-hero-center {
+  text-align: center;
+}
+
+.wesper-hero-center-thumb {
+  aspect-ratio: 1.42 / 1;
+  overflow: hidden;
+  background: #f1f1f1;
+  margin-bottom: 16px;
+}
+
+.wesper-hero-center-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesper-hero-center-title {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 4px 0 12px;
+  color: #111111;
+}
+
+.wesper-hero-center-title a:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-hero-right {
+  display: grid;
+  gap: 14px;
+  padding-left: 20px;
+  border-left: 1px solid var(--wesper-border);
+}
+
+.wesper-hero-mini-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--wesper-border);
+}
+
+.wesper-hero-mini-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.wesper-hero-mini-thumb {
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  background: #f1f1f1;
+}
+
+.wesper-hero-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Homepage 3: TOP STORY 5-Column Grid */
+.wesper-5col-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.wesper-grid-thumb-43 {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f1f1f1;
+  margin-bottom: 10px;
+}
+
+.wesper-grid-thumb-43 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Homepage 4: POPULAR ARTICLES 50/50 Split */
+.wesper-popular-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.wesper-popular-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+/* Homepage 5: 4x2 Compact Mini Grid */
+.wesper-4col-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin: 38px 0;
+  padding: 26px 0;
+  border-top: 1px solid var(--wesper-border);
+  border-bottom: 1px solid var(--wesper-border);
+}
+
+.wesper-mini-square-item {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.wesper-mini-square-thumb {
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  background: #f1f1f1;
+}
+
+.wesper-mini-square-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Archive & Main+Sidebar (800px + 50px + 310px = 1160px) */
+.wesper-main-sidebar-layout {
+  padding: 40px 0 64px;
+}
+
+.wesper-main-sidebar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 50px;
+  align-items: start;
+}
+
+/* Wesper Horizontal List Card (5:4 Left Image, 1px Bottom Divider) */
+.wesper-list-feed {
+  display: grid;
+  gap: 28px;
+}
+
+.wesper-list-card {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--wesper-border);
+}
+
+.wesper-list-card:last-child {
+  border-bottom: 0;
+}
+
+.wesper-list-thumb {
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #f1f1f1;
+}
+
+.wesper-list-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wesper-list-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.28;
+  margin: 4px 0 10px;
+  color: #111111;
+}
+
+.wesper-list-title a:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-list-excerpt {
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--wesper-muted);
+  margin: 0 0 12px;
+}
+
+/* Wesper Sidebar Widgets (No outer boxes, hairline dividers, black count squares) */
+.wesper-sidebar {
+  display: grid;
+  gap: 36px;
+  position: sticky;
+  top: 24px;
+}
+
+.wesper-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--wesper-border);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: #111111;
+}
+
+.wesper-cat-row:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-cat-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 0;
+}
+
+/* Circular Pagination (35x35px, Red Active, Black Inactive) */
+.wesper-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+}
+
+.wesper-page-circle {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.wesper-page-circle.active {
+  background: var(--wesper-red);
+}
+
+.wesper-page-circle:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Single Article Sticky Left Share Rail + Prose */
+.wesper-article-body-grid {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.wesper-share-rail {
+  position: sticky;
+  top: 28px;
+  display: grid;
+  gap: 10px;
+}
+
+.wesper-share-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--wesper-border);
+  background: #ffffff;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wesper-share-circle:hover {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+.wesper-author-box {
+  background: var(--wesper-surface);
+  padding: 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.wesper-tag-pill {
+  display: inline-block;
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.wesper-tag-pill:hover {
+  background: var(--wesper-red);
+}
+
+.wesper-related-4col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+/* 404 Page Reference Match */
+.wesper-404-wrap {
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 64px 20px;
+}
+
+.wesper-404-search {
+  display: flex;
+  width: 100%;
+  max-width: 440px;
+  border: 1px solid var(--wesper-border);
+  background: #ffffff;
+  margin: 22px 0;
+}
+
+.wesper-404-search input {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  padding: 0 14px;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.wesper-404-search button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #111111;
+  cursor: pointer;
+}
+
+/* Contact Us Black Hero Banner */
+.wesper-contact-hero {
+  background: #000000;
+  color: #ffffff;
+  padding: 96px 20px;
+  text-align: center;
+}
+
+.wesper-contact-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.wesper-contact-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  padding: 60px 0 76px;
+}
+
+/* Footer Reference Match (#000000, 3 Columns) */
+.wesper-footer {
+  background: #000000;
+  color: #cccccc;
+  padding: 56px 0 24px;
+}
+
+.wesper-footer-3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr;
+  gap: 44px;
+  padding-bottom: 42px;
+  border-bottom: 1px solid #222222;
+}
+
+.wesper-footer-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  margin: 0 0 18px;
+}
+
+.wesper-footer-2col-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wesper-footer-2col-links a {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.wesper-footer-2col-links a:hover {
+  color: var(--wesper-red);
+}
+
+.wesper-footer-sub-form {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+}
+
+.wesper-footer-sub-form input[type="email"] {
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  background: #0d0d0d;
+  border: 1px solid #333333;
+  color: #ffffff;
+  font-size: 0.88rem;
+  border-radius: 0;
+}
+
+.wesper-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 22px;
+  font-size: 0.82rem;
+  color: #aaaaaa;
+}
+
+.wesper-footer-bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.wesper-footer-bottom-links a {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.wesper-backtop-circle,
+.wesper-footer-bottom-links a.wesper-backtop-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+  .wesper-hero-3col,
+  .wesper-main-sidebar-grid,
+  .wesper-popular-split,
+  .wesper-footer-3col {
+    grid-template-columns: 1fr;
+  }
+
+  .wesper-hero-left,
+  .wesper-hero-right {
+    border: 0;
+    padding: 0;
+  }
+
+  .wesper-5col-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wesper-4col-mini-grid,
+  .wesper-story-grid,
+  .wesper-related-4col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .wesper-topbar,
+  .wesper-masthead-left,
+  .wesper-social-icons {
+    display: none;
+  }
+
+  .wesper-masthead-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .wesper-nav-list {
+    display: none;
+  }
+
+  .wesper-nav-list.open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 0;
+  }
+
+  .wesper-story-grid,
+  .wesper-5col-grid,
+  .wesper-popular-2x2,
+  .wesper-4col-mini-grid,
+  .wesper-list-card,
+  .wesper-related-4col,
+  .wesper-contact-2col,
+  .wesper-article-body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wesper-share-rail {
+    position: static;
+    display: flex;
+  }
+}
+
+
 
 

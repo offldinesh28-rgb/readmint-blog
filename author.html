@@ -14,96 +14,180 @@
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body id="top">
-  <header class="site-header">
-    <div class="header-top">
-      <div class="container header-top-inner">
-        <a href="/" class="brand-logo" aria-label="ReadMint Home">
-          <span>Read</span><span class="brand-badge">Mint</span>
-        </a>
-        <div class="header-actions">
-          <a href="/login/" class="signin-link">Login / Register</a>
-          <a href="/write-for-us.html" class="btn btn-primary btn-sm">Write for Us</a>
-          <button class="mobile-menu-toggle" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
+  <!-- Side Drawer -->
+  <div class="side-drawer-backdrop" data-side-drawer-backdrop></div>
+  <aside class="side-drawer" data-side-drawer aria-hidden="true" aria-label="Slide Navigation">
+    <div class="side-drawer-head">
+      <a href="/" class="brand-logo"><span>Read</span><span class="brand-badge">Mint</span></a>
+      <button type="button" class="side-drawer-close" data-side-drawer-close aria-label="Close menu">&times;</button>
+    </div>
+    <ul class="side-drawer-nav">
+      <li><a href="/">Home</a></li>
+      <li><a href="/blog/">Latest Articles</a></li>
+      <li><a href="/category/technology/">Technology</a></li>
+      <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
+      <li><a href="/category/business-entrepreneurship/">Business</a></li>
+      <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
+      <li><a href="/about-us/">About Us</a></li>
+      <li><a href="/write-for-us.html">Write for Us</a></li>
+      <li><a href="/contact-us/">Contact Us</a></li>
+      <li><a href="/login/">Login / Register</a></li>
+    </ul>
+    <div class="wesper-side-heading" style="margin-bottom:14px;"><h3>Recent Posts</h3></div>
+    <div class="sidebar-post-list" data-drawer-recent-posts></div>
+  </aside>
+
+  <header class="wesper-header">
+    <div class="wesper-topbar">
+      <div class="wesper-container wesper-topbar-inner">
+        <ul class="wesper-topbar-links">
+          <li><a href="/about-us/">About Us</a></li>
+          <li><a href="/write-for-us.html">Write for Us</a></li>
+          <li><a href="/contact-us/">Contact</a></li>
+          <li><a href="/login/">Contributor Portal</a></li>
+        </ul>
+        <div data-current-date></div>
+      </div>
+    </div>
+
+    <div class="wesper-masthead">
+      <div class="wesper-container wesper-masthead-inner">
+        <div class="wesper-masthead-left">
+          <a href="#footer-subscribe" class="wesper-subscribe-btn">Subscribe</a>
+        </div>
+        <div style="display:flex; justify-content:center;">
+          <a href="/" class="brand-logo" style="font-size:1.85rem;"><span>Read</span><span class="brand-badge">Mint</span></a>
+        </div>
+        <div class="wesper-social-icons">
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="Facebook"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="X"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="/contact-us/" class="wesper-social-icon" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
         </div>
       </div>
     </div>
-    <nav class="header-nav" aria-label="Primary Navigation">
-      <div class="container header-nav-inner" data-nav-container>
-        <ul class="nav-primary">
+
+    <nav class="wesper-navbar" aria-label="Primary Navigation">
+      <div class="wesper-container wesper-navbar-inner">
+        <button type="button" class="wesper-icon-btn" data-side-drawer-toggle aria-label="Open side menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <ul class="wesper-nav-list" data-nav-container>
           <li><a href="/">Home</a></li>
+          <li class="nav-mega-trigger">
+            <a href="/blog/">Categories <span style="font-size:0.68rem;">&#9662;</span></a>
+            <div class="wesper-mega-panel">
+              <div class="wesper-container wesper-mega-grid">
+                <ul class="wesper-mega-cats" data-mega-cats></ul>
+                <div>
+                  <div class="wesper-mega-posts" data-mega-posts></div>
+                  <div class="wesper-mega-arrows">
+                    <button type="button" class="wesper-mega-arrow-btn" data-mega-prev aria-label="Previous">&lsaquo;</button>
+                    <button type="button" class="wesper-mega-arrow-btn" data-mega-next aria-label="Next">&rsaquo;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
           <li><a href="/blog/">Latest Articles</a></li>
           <li><a href="/category/technology/">Technology</a></li>
           <li><a href="/category/business-entrepreneurship/">Business</a></li>
-          <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
-          <li><a href="/category/education/">Education</a></li>
-        </ul>
-        <ul class="nav-utility">
+          <li><a href="/category/digital-marketing/">Marketing</a></li>
           <li><a href="/about-us/">About Us</a></li>
-          <li><a href="/write-for-us.html">Write for Us</a></li>
-          <li><a href="/contact-us/">Contact Us</a></li>
+          <li><a href="/contact-us/">Contact</a></li>
         </ul>
+
+        <div class="wesper-nav-right">
+          <span data-auth-slot>
+            <a href="/login/" class="wesper-icon-btn" aria-label="Sign in or Register"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+          </span>
+          <button type="button" class="wesper-icon-btn" data-search-toggle aria-expanded="false" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+          <button class="mobile-menu-toggle" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
+        </div>
+      </div>
+
+      <div class="header-search-bar" data-search-bar>
+        <div class="wesper-container">
+          <form action="/blog/" method="get" role="search">
+            <label for="header-search-input" class="sr-only">Search articles</label>
+            <input id="header-search-input" name="q" type="search" placeholder="Type to search..." />
+            <button type="submit" class="wesper-subscribe-btn">Search</button>
+          </form>
+        </div>
       </div>
     </nav>
   </header>
 
-  <main class="magazine-main-layout">
-    <div class="container magazine-columns">
+  <main class="wesper-main-sidebar-layout">
+    <div class="wesper-archive-container wesper-main-sidebar-grid">
       <div data-author-profile-container style="min-width:0;">
-        <p style="color:var(--ink-secondary);">Loading author profile...</p>
+        <p style="color:#666666;">Loading author profile...</p>
       </div>
 
-      <aside class="magazine-sidebar" aria-label="Author Sidebar">
-        <div class="sidebar-widget">
-          <h2 class="sidebar-widget-title">Recent Articles</h2>
-          <div class="sidebar-post-list" data-sidebar-recent></div>
+      <aside class="wesper-sidebar" aria-label="Author Sidebar">
+        <div>
+          <div class="wesper-side-heading"><h3>Recent Posts</h3></div>
+          <div style="display:grid; gap:14px;" data-sidebar-recent></div>
         </div>
-        <div class="sidebar-widget">
-          <h2 class="sidebar-widget-title">Categories</h2>
-          <ul class="sidebar-cat-list" data-sidebar-categories></ul>
+        <div>
+          <div class="wesper-side-heading"><h3>Categories</h3></div>
+          <div data-sidebar-categories></div>
         </div>
       </aside>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
+  <footer class="wesper-footer" id="footer-subscribe">
+    <div class="wesper-container">
+      <div class="wesper-footer-3col">
         <div>
-          <a href="/" class="brand-logo brand-logo--light"><span>Read</span><span class="brand-badge">Mint</span></a>
-          <p class="footer-desc">Independent multi-category publication delivering practical insights across Technology, AI, Software, Business, Digital Marketing, Education, and Gaming.</p>
-        </div>
-        <div>
-          <h3 class="footer-heading">Categories</h3>
-          <ul class="footer-links">
-            <li><a href="/category/technology/">Technology</a></li>
-            <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
-            <li><a href="/category/business-entrepreneurship/">Business &amp; Entrepreneurship</a></li>
-            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="footer-heading">Publication</h3>
-          <ul class="footer-links">
+          <h3 class="wesper-footer-title">Help / Support</h3>
+          <ul class="wesper-footer-2col-links">
             <li><a href="/about-us/">About Us</a></li>
             <li><a href="/write-for-us.html">Write for Us</a></li>
             <li><a href="/contact-us/">Contact Us</a></li>
             <li><a href="/privacy-policy.html">Privacy Policy</a></li>
-            <li><a href="/terms.html">Terms and Conditions</a></li>
+            <li><a href="/terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="/sitemap.xml">Site Map</a></li>
           </ul>
         </div>
         <div>
-          <h3 class="footer-heading">Contact</h3>
-          <ul class="footer-links">
-            <li><a href="tel:+916385531290">+91 6385531290</a></li>
-            <li><a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a></li>
+          <h3 class="wesper-footer-title">Useful Links</h3>
+          <ul class="wesper-footer-2col-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/blog/">Latest Articles</a></li>
+            <li><a href="/category/technology/">Technology</a></li>
+            <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
+            <li><a href="/category/business-entrepreneurship/">Business</a></li>
+            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
           </ul>
         </div>
+        <div>
+          <h3 class="wesper-footer-title">Subscribe Now</h3>
+          <p style="font-size:0.88rem; color:#aaaaaa; margin:0 0 16px;">Subscribe to our mailing list to receive daily updates direct to your inbox!</p>
+          <form data-newsletter-form>
+            <div class="wesper-footer-sub-form">
+              <input type="email" placeholder="Enter E-mail" required />
+              <button type="submit" class="wesper-subscribe-btn">Subscribe</button>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#aaaaaa; cursor:pointer;">
+              <input type="checkbox" required />
+              <span>I consent to the terms and conditions</span>
+            </label>
+            <div class="form-status" data-form-status role="status" aria-live="polite"></div>
+          </form>
+        </div>
       </div>
-      <div class="footer-bottom">
-        <span>&copy; 2027 ReadMint. All rights reserved.</span>
-        <span><a href="#top" class="footer-back-top">Back to top &uarr;</a></span>
+      <div class="wesper-footer-bottom">
+        <span>&copy; Copyright 2027 ReadMint. All rights reserved.</span>
+        <div class="wesper-footer-bottom-links">
+          <a href="/about-us/">About Us</a>
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <a href="/contact-us/">Contact Us</a>
+          <a href="#top" class="wesper-backtop-circle" aria-label="Back to top">&uarr;</a>
+        </div>
       </div>
-      <div class="footer-watermark" aria-hidden="true">ReadMint</div>
     </div>
   </footer>
 
@@ -119,13 +203,13 @@
       let currentPage = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
 
       if (!username) {
-        container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--brand-blue);">Return to Home</a></p>';
+        container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--wesper-red);">Return to Home</a></p>';
         return;
       }
 
       async function loadAuthor() {
         try {
-          const { author, articles, total, page, totalPages } = await apiFetch(`/api/authors/${encodeURIComponent(username)}?page=${currentPage}&limit=9`);
+          const { author, articles, total, page, totalPages } = await apiFetch(`/api/authors/${encodeURIComponent(username)}?page=${currentPage}&limit=10`);
           const canonical = `${window.location.origin}/author/${encodeURIComponent(author.username)}/`;
           document.title = `${author.full_name} (@${author.username}) — ReadMint`;
           const canEl = document.querySelector('link[rel="canonical"]');
@@ -135,50 +219,52 @@
 
           const initials = author.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
           const avatarHtml = author.avatar_url
-            ? `<img src="${escapeHtml(author.avatar_url)}" alt="${escapeHtml(author.full_name)}" style="width:88px; height:88px; border-radius:50%; object-fit:cover; flex-shrink:0;" />`
-            : `<div class="author-avatar" style="width:88px; height:88px; font-size:1.5rem;">${escapeHtml(initials)}</div>`;
+            ? `<img src="${escapeHtml(author.avatar_url)}" alt="${escapeHtml(author.full_name)}" style="width:80px; height:80px; border-radius:50%; object-fit:cover; flex-shrink:0;" />`
+            : `<div class="author-avatar" style="width:80px; height:80px; font-size:1.4rem;">${escapeHtml(initials)}</div>`;
 
           const social = author.social_links || {};
           const socialHtml = [
-            author.website_url ? `<a href="${escapeHtml(author.website_url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">Website</a>` : '',
-            social.twitter ? `<a href="${escapeHtml(social.twitter)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">X / Twitter</a>` : '',
-            social.linkedin ? `<a href="${escapeHtml(social.linkedin)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">LinkedIn</a>` : '',
-            social.github ? `<a href="${escapeHtml(social.github)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">GitHub</a>` : ''
+            author.website_url ? `<a href="${escapeHtml(author.website_url)}" target="_blank" rel="noopener noreferrer nofollow" style="color:#111111; font-weight:600;">Website</a>` : '',
+            social.twitter ? `<a href="${escapeHtml(social.twitter)}" target="_blank" rel="noopener noreferrer nofollow" style="color:#111111; font-weight:600;">X</a>` : '',
+            social.linkedin ? `<a href="${escapeHtml(social.linkedin)}" target="_blank" rel="noopener noreferrer nofollow" style="color:#111111; font-weight:600;">LinkedIn</a>` : '',
+            social.github ? `<a href="${escapeHtml(social.github)}" target="_blank" rel="noopener noreferrer nofollow" style="color:#111111; font-weight:600;">GitHub</a>` : ''
           ].filter(Boolean).join('');
 
           const articlesHtml = articles.length
-            ? `<div class="articles-grid" style="grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));">${articles.map(renderArticleCardHtml).join('')}</div>`
-            : '<div class="dash-empty-box">No published articles by this contributor yet.</div>';
+            ? `<div class="wesper-list-feed">${articles.map(renderWesperListCardHtml).join('')}</div>`
+            : '<p style="color:#666666;">No published articles by this contributor yet.</p>';
 
           let paginationHtml = '';
           if (totalPages > 1) {
-            paginationHtml = '<div class="pagination-bar">';
+            paginationHtml = '<div class="wesper-pagination">';
             for (let i = 1; i <= totalPages; i++) {
-              paginationHtml += `<button type="button" class="page-btn ${i === page ? 'active' : ''}" data-author-page="${i}">${i}</button>`;
+              paginationHtml += `<button type="button" class="wesper-page-circle ${i === page ? 'active' : ''}" data-author-page="${i}">${i}</button>`;
+            }
+            if (page < totalPages) {
+              paginationHtml += `<button type="button" class="wesper-page-circle" data-author-page="${page + 1}">&rsaquo;</button>`;
             }
             paginationHtml += '</div>';
           }
 
           container.innerHTML = `
-            <nav class="breadcrumbs" aria-label="Breadcrumb">
-              <a href="/">Home</a><span>/</span>
-              <span>Authors</span><span>/</span>
-              <span>${escapeHtml(author.full_name)}</span>
+            <nav class="breadcrumbs" aria-label="Breadcrumb" style="margin-bottom:14px;">
+              <a href="/">Home</a><span>&rsaquo;</span>
+              <span>${escapeHtml(author.username)}</span>
             </nav>
-            <section class="dash-card" style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap; margin-bottom:36px;">
+
+            <section class="wesper-author-box" style="margin-top:0; margin-bottom:36px;">
               ${avatarHtml}
-              <div style="flex:1; min-width:240px;">
-                <span class="eyebrow" style="margin-bottom:8px;">@${escapeHtml(author.username)}</span>
-                <h1 class="editorial-title" style="margin-bottom:8px; font-size:2rem;">${escapeHtml(author.full_name)}</h1>
-                <p style="margin:0 0 12px; color:var(--ink-secondary); max-width:680px;">${escapeHtml(author.bio || 'Contributor at ReadMint.')}</p>
-                <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:12px;">
-                  <span>${total} Published Article${total === 1 ? '' : 's'}</span>
+              <div style="flex:1; min-width:220px;">
+                <div class="wesper-meta-line" style="margin-bottom:4px;">WRITTEN BY</div>
+                <h1 style="margin:0 0 8px; font-size:1.55rem; font-weight:800;">${escapeHtml(author.full_name)}</h1>
+                <p style="margin:0 0 12px; color:#666666; font-size:0.94rem; line-height:1.6;">${escapeHtml(author.bio || 'Contributor at ReadMint.')}</p>
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:0.84rem;">
+                  <span style="background:#efe6d8; color:#111111; padding:4px 12px; font-weight:700; font-size:0.78rem;">${total} Article${total === 1 ? '' : 's'}</span>
+                  ${socialHtml}
                 </div>
-                ${socialHtml ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">${socialHtml}</div>` : ''}
               </div>
             </section>
 
-            <h2 class="section-title" style="margin-bottom:20px; font-size:1.45rem;">Articles by ${escapeHtml(author.full_name)}</h2>
             ${articlesHtml}
             ${paginationHtml}
           `;
@@ -190,7 +276,7 @@
             });
           });
         } catch {
-          container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--brand-blue); text-decoration:underline;">Return to Home</a></p>';
+          container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--wesper-red); text-decoration:underline;">Return to Home</a></p>';
         }
       }
 

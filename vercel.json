@@ -1,21 +1,34 @@
 {
   "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "*.html"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/blog", "destination": "/api/index.js" },
+    { "source": "/sitemap.xml", "destination": "/api/index.js" },
+    { "source": "/blog", "destination": "/category.html" },
+    { "source": "/blog/", "destination": "/category.html" },
     { "source": "/blog/(.*)", "destination": "/api/index.js" },
-    { "source": "/category/(.*)", "destination": "/api/index.js" },
-    { "source": "/tag/(.*)", "destination": "/api/index.js" },
-    { "source": "/author/(.*)", "destination": "/api/index.js" },
-    { "source": "/about-us", "destination": "/api/index.js" },
-    { "source": "/about-us/(.*)", "destination": "/api/index.js" },
-    { "source": "/contact-us", "destination": "/api/index.js" },
-    { "source": "/contact-us/(.*)", "destination": "/api/index.js" },
-    { "source": "/login", "destination": "/api/index.js" },
-    { "source": "/login/(.*)", "destination": "/api/index.js" },
-    { "source": "/super-admin/(.*)", "destination": "/api/index.js" },
-    { "source": "/contributor/(.*)", "destination": "/api/index.js" },
-    { "source": "/admin/(.*)", "destination": "/api/index.js" },
-    { "source": "/sitemap.xml", "destination": "/api/index.js" }
+    { "source": "/category/(.*)", "destination": "/category.html" },
+    { "source": "/tag/(.*)", "destination": "/category.html" },
+    { "source": "/author/(.*)", "destination": "/author.html" },
+    { "source": "/about-us", "destination": "/about.html" },
+    { "source": "/about-us/", "destination": "/about.html" },
+    { "source": "/contact-us", "destination": "/contact.html" },
+    { "source": "/contact-us/", "destination": "/contact.html" },
+    { "source": "/login", "destination": "/sign-in.html" },
+    { "source": "/login/", "destination": "/sign-in.html" },
+    { "source": "/super-admin/login", "destination": "/sign-in.html" },
+    { "source": "/super-admin/login/", "destination": "/sign-in.html" },
+    { "source": "/contributor/login", "destination": "/sign-in.html" },
+    { "source": "/contributor/login/", "destination": "/sign-in.html" },
+    { "source": "/contributor/register", "destination": "/sign-in.html" },
+    { "source": "/contributor/register/", "destination": "/sign-in.html" },
+    { "source": "/contributor/dashboard", "destination": "/api/index.js" },
+    { "source": "/contributor/dashboard/", "destination": "/api/index.js" },
+    { "source": "/admin/dashboard", "destination": "/api/index.js" },
+    { "source": "/admin/dashboard/", "destination": "/api/index.js" }
   ]
 }
