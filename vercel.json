@@ -1,9 +1,21 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/blog/:slug", "destination": "/post.html" },
-    { "source": "/author/:username", "destination": "/author.html" },
     { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/blog", "destination": "/api/index.js" },
+    { "source": "/blog/(.*)", "destination": "/api/index.js" },
+    { "source": "/category/(.*)", "destination": "/api/index.js" },
+    { "source": "/tag/(.*)", "destination": "/api/index.js" },
+    { "source": "/author/(.*)", "destination": "/api/index.js" },
+    { "source": "/about-us", "destination": "/api/index.js" },
+    { "source": "/about-us/(.*)", "destination": "/api/index.js" },
+    { "source": "/contact-us", "destination": "/api/index.js" },
+    { "source": "/contact-us/(.*)", "destination": "/api/index.js" },
+    { "source": "/login", "destination": "/api/index.js" },
+    { "source": "/login/(.*)", "destination": "/api/index.js" },
+    { "source": "/super-admin/(.*)", "destination": "/api/index.js" },
+    { "source": "/contributor/(.*)", "destination": "/api/index.js" },
+    { "source": "/admin/(.*)", "destination": "/api/index.js" },
     { "source": "/sitemap.xml", "destination": "/api/index.js" }
   ]
 }

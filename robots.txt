@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /admin/
+Disallow: /dashboard.html
+Disallow: /contributor/
+Disallow: /super-admin/
+Disallow: /api/
 
-Sitemap: https://readmint.com/sitemap.xml
+Sitemap: https://readmint-blog.vercel.app/sitemap.xml

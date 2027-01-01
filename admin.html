@@ -33,17 +33,21 @@
           <div class="dash-nav-label">Super Admin</div>
           <ul class="dash-nav-list">
             <li><button type="button" class="dash-nav-item active" data-tab="overview">Overview</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="create-article">Create New Article</button></li>
             <li>
               <button type="button" class="dash-nav-item" data-tab="submissions">
-                <span>Blog Submissions</span>
+                <span>All Articles &amp; Reviews</span>
                 <span class="dash-nav-badge" data-badge-pending>0</span>
               </button>
             </li>
             <li><button type="button" class="dash-nav-item" data-tab="published">Published Articles</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="rejected">Rejected Articles</button></li>
-            <li><button type="button" class="dash-nav-item" data-tab="contributors">Contributor Management</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="contributors">Users &amp; Contributors</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="dofollow">DoFollow Link Approvals</button></li>
-            <li><button type="button" class="dash-nav-item" data-tab="categories">Categories Management</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="categories">Categories</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="tags">Tags</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="messages">Contact Messages</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="newsletter">Newsletter Subscribers</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="settings">Account Settings</button></li>
           </ul>
         </nav>
@@ -176,23 +180,114 @@
         </div>
       </section>
 
-      <!-- 6. CONTRIBUTOR MANAGEMENT -->
+      <!-- 1b. CREATE NEW ARTICLE (SUPER ADMIN DIRECT) -->
+      <section data-panel="create-article" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Create New Article</h1>
+            <p class="dash-subtitle">Publish directly or save as a draft as Super Admin.</p>
+          </div>
+        </div>
+        <div class="dash-card">
+          <form data-admin-create-article-form>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="adm-art-title">Title</label>
+                <input id="adm-art-title" name="title" type="text" class="form-input" required minlength="5" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adm-art-cat">Category</label>
+                <select id="adm-art-cat" name="category_slug" class="form-select" data-admin-cat-select></select>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="adm-art-slug">Custom Slug (optional)</label>
+                <input id="adm-art-slug" name="slug" type="text" class="form-input" placeholder="auto-generated-from-title" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adm-art-tags">Tags (comma-separated)</label>
+                <input id="adm-art-tags" name="tags" type="text" class="form-input" placeholder="Technology, AI, Guide" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adm-art-image">Featured Image URL</label>
+              <input id="adm-art-image" name="featured_image" type="url" class="form-input" placeholder="https://..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adm-art-excerpt">Excerpt / Subtitle</label>
+              <textarea id="adm-art-excerpt" name="excerpt" rows="2" class="form-textarea" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adm-art-content">Content (HTML)</label>
+              <textarea id="adm-art-content" name="content_html" rows="8" class="form-textarea" placeholder="<h2>Section Heading</h2><p>Write article content...</p>" required></textarea>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="adm-art-meta-title">Meta Title</label>
+                <input id="adm-art-meta-title" name="meta_title" type="text" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="adm-art-status">Status</label>
+                <select id="adm-art-status" name="status" class="form-select">
+                  <option value="published">Publish Immediately</option>
+                  <option value="draft">Save as Draft</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adm-art-meta-desc">Meta Description</label>
+              <textarea id="adm-art-meta-desc" name="meta_description" rows="2" class="form-textarea"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Article</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. CONTRIBUTOR & USER MANAGEMENT -->
       <section data-panel="contributors" style="display:none;">
         <div class="dash-header-row">
           <div>
-            <h1 class="dash-title">Contributor Management</h1>
-            <p class="dash-subtitle">Manage registered contributor accounts and status.</p>
+            <h1 class="dash-title">Users &amp; Contributors</h1>
+            <p class="dash-subtitle">Create, search, suspend, or delete user accounts.</p>
           </div>
+        </div>
+        <div class="dash-card">
+          <h2 class="dash-card-heading">Create User Account</h2>
+          <form data-admin-create-user-form class="form-grid-2" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="new-user-name">Full Name</label>
+              <input id="new-user-name" name="full_name" type="text" class="form-input" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="new-user-email">Email</label>
+              <input id="new-user-email" name="email" type="email" class="form-input" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="new-user-pass">Password (min 8 chars)</label>
+              <input id="new-user-pass" name="password" type="password" class="form-input" minlength="8" required />
+            </div>
+            <div style="display:flex; gap:10px; align-items:end;">
+              <div class="form-group" style="margin-bottom:0; flex:1;">
+                <label class="form-label" for="new-user-role">Role</label>
+                <select id="new-user-role" name="role" class="form-select">
+                  <option value="contributor">Contributor</option>
+                  <option value="super_admin">Super Admin</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Create User</button>
+            </div>
+          </form>
         </div>
         <div class="admin-table-wrap">
           <table class="admin-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Verified</th><th>Articles</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verified</th><th>Articles</th><th>Status</th><th>Action</th></tr></thead>
             <tbody data-admin-contribs></tbody>
           </table>
         </div>
       </section>
 
-      <!-- 7. DOFOLLOW LINK APPROVALS (1 URL INPUT + SUBMIT + SIDE DOFOLLOW DOMAIN LIST) -->
+      <!-- 7. DOFOLLOW LINK APPROVALS -->
       <section data-panel="dofollow" style="display:none;">
         <div class="dash-header-row">
           <div>
@@ -250,6 +345,63 @@
           <table class="admin-table">
             <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th>Articles</th><th>Actions</th></tr></thead>
             <tbody data-admin-cats></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8b. TAGS MANAGEMENT -->
+      <section data-panel="tags" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Tags Management</h1>
+            <p class="dash-subtitle">Create or remove article tags.</p>
+          </div>
+        </div>
+        <div class="dash-card">
+          <form data-admin-tag-form style="display:flex; gap:10px; align-items:end;">
+            <div class="form-group" style="margin-bottom:0; flex:1;">
+              <label for="new-tag-name" class="form-label">Tag Name</label>
+              <input id="new-tag-name" type="text" class="form-input" placeholder="e.g. Machine Learning" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Add Tag</button>
+          </form>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Slug</th><th>Articles</th><th>Action</th></tr></thead>
+            <tbody data-admin-tags></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8c. CONTACT MESSAGES -->
+      <section data-panel="messages" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Contact Messages</h1>
+            <p class="dash-subtitle">Enquiries submitted through the Contact Us form.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody data-admin-messages></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8d. NEWSLETTER SUBSCRIBERS -->
+      <section data-panel="newsletter" style="display:none;">
+        <div class="dash-header-row">
+          <div>
+            <h1 class="dash-title">Newsletter Subscribers</h1>
+            <p class="dash-subtitle">Manage email subscribers from the ReadMint website.</p>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Email</th><th>Status</th><th>Subscribed</th><th>Action</th></tr></thead>
+            <tbody data-admin-subscribers></tbody>
           </table>
         </div>
       </section>
@@ -435,19 +587,31 @@
             ? rej.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.author_name)}</td><td>${escapeHtml(a.admin_feedback || '—')}</td><td><button type="button" class="btn btn-outline btn-sm" data-view-article="${a.id}">View</button></td></tr>`).join('')
             : '<tr><td colspan="4" style="color:var(--ink-muted);">No rejected articles.</td></tr>';
 
-          // Contributors
+          // Populate Create Article Category Select
+          const admCatSel = document.querySelector('[data-admin-cat-select]');
+          if (admCatSel) {
+            admCatSel.innerHTML = categories.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join('');
+          }
+
+          // Users & Contributors
           document.querySelector('[data-admin-contribs]').innerHTML = contributors.length
             ? contributors.map((c) => `
               <tr>
                 <td><strong>${escapeHtml(c.full_name)}</strong></td>
                 <td>${escapeHtml(c.email)}</td>
+                <td><span class="badge">${escapeHtml(c.role)}</span></td>
                 <td>${c.email_verified ? 'Verified' : 'Unverified'}</td>
                 <td>${c.article_count || 0}</td>
                 <td><span class="badge ${c.status === 'active' ? 'badge-published' : 'badge-rejected'}">${escapeHtml(c.status)}</span></td>
-                <td><button type="button" class="btn btn-outline btn-sm" data-contrib-toggle="${c.id}" data-next="${c.status === 'active' ? 'suspended' : 'active'}">${c.status === 'active' ? 'Suspend' : 'Activate'}</button></td>
+                <td>
+                  <div class="admin-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-contrib-toggle="${c.id}" data-next="${c.status === 'active' ? 'suspended' : 'active'}">${c.status === 'active' ? 'Suspend' : 'Activate'}</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del-user="${c.id}">Delete</button>
+                  </div>
+                </td>
               </tr>
             `).join('')
-            : '<tr><td colspan="6" style="color:var(--ink-muted);">No registered contributors yet.</td></tr>';
+            : '<tr><td colspan="7" style="color:var(--ink-muted);">No users yet.</td></tr>';
 
           // Categories
           document.querySelector('[data-admin-cats]').innerHTML = categories.map((cat) => `
@@ -464,16 +628,103 @@
               </td>
             </tr>
           `).join('');
+
+          // Tags
+          const tagsEl = document.querySelector('[data-admin-tags]');
+          if (tagsEl) {
+            const tags = data.tags || [];
+            tagsEl.innerHTML = tags.length
+              ? tags.map((t) => `<tr><td><strong>${escapeHtml(t.name)}</strong></td><td><code>${escapeHtml(t.slug)}</code></td><td>${t.article_count || 0}</td><td><button type="button" class="btn btn-danger btn-sm" data-del-tag="${t.id}">Delete</button></td></tr>`).join('')
+              : '<tr><td colspan="4" style="color:var(--ink-muted);">No tags yet.</td></tr>';
+          }
+
+          // Contact Messages
+          const msgsEl = document.querySelector('[data-admin-messages]');
+          if (msgsEl) {
+            const msgs = data.messages || [];
+            msgsEl.innerHTML = msgs.length
+              ? msgs.map((m) => `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td><a href="mailto:${escapeHtml(m.email)}" style="color:var(--brand-blue);">${escapeHtml(m.email)}</a></td><td>${escapeHtml(m.subject)}</td><td>${escapeHtml(m.message)}</td><td>${escapeHtml((m.created_at || '').slice(0, 10))}</td><td><button type="button" class="btn btn-danger btn-sm" data-del-msg="${m.id}">Delete</button></td></tr>`).join('')
+              : '<tr><td colspan="6" style="color:var(--ink-muted);">No contact messages yet.</td></tr>';
+          }
+
+          // Newsletter Subscribers
+          const subsEl = document.querySelector('[data-admin-subscribers]');
+          if (subsEl) {
+            const subs = data.subscribers || [];
+            subsEl.innerHTML = subs.length
+              ? subs.map((s) => `<tr><td><strong>${escapeHtml(s.email)}</strong></td><td><span class="badge badge-published">${escapeHtml(s.status)}</span></td><td>${escapeHtml((s.created_at || '').slice(0, 10))}</td><td><button type="button" class="btn btn-danger btn-sm" data-del-sub="${s.id}">Remove</button></td></tr>`).join('')
+              : '<tr><td colspan="4" style="color:var(--ink-muted);">No newsletter subscribers yet.</td></tr>';
+          }
         } catch (err) {
           if (err.status === 401 || err.status === 403) {
-            window.location.href = '/sign-in.html?redirect=/admin.html';
+            window.location.href = '/super-admin/login/?redirect=/admin.html';
             return;
           }
           showStatus(err.message, true);
         }
       }
 
-      // Simplified DoFollow Link Approvals (1 URL input + 1 Submit button)
+      // Super Admin Direct Create Article
+      const admCreateArtForm = document.querySelector('[data-admin-create-article-form]');
+      if (admCreateArtForm) {
+        admCreateArtForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(admCreateArtForm);
+          try {
+            const res = await apiFetch('/api/admin/articles', {
+              method: 'POST',
+              body: JSON.stringify(Object.fromEntries(fd.entries()))
+            });
+            showStatus(res.message);
+            admCreateArtForm.reset();
+            await loadOverview();
+            switchTab('published');
+          } catch (err) {
+            showStatus(err.message, true);
+          }
+        });
+      }
+
+      // Super Admin Create User
+      const admCreateUserForm = document.querySelector('[data-admin-create-user-form]');
+      if (admCreateUserForm) {
+        admCreateUserForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(admCreateUserForm);
+          try {
+            const res = await apiFetch('/api/admin/contributors', {
+              method: 'POST',
+              body: JSON.stringify(Object.fromEntries(fd.entries()))
+            });
+            showStatus(res.message);
+            admCreateUserForm.reset();
+            await loadOverview();
+          } catch (err) {
+            showStatus(err.message, true);
+          }
+        });
+      }
+
+      // Super Admin Add Tag
+      const admTagForm = document.querySelector('[data-admin-tag-form]');
+      if (admTagForm) {
+        admTagForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            const res = await apiFetch('/api/admin/tags', {
+              method: 'POST',
+              body: JSON.stringify({ name: document.getElementById('new-tag-name').value })
+            });
+            showStatus(res.message);
+            admTagForm.reset();
+            await loadOverview();
+          } catch (err) {
+            showStatus(err.message, true);
+          }
+        });
+      }
+
+      // Simplified DoFollow Link Approvals
       const dfForm = document.querySelector('[data-dofollow-url-form]');
       dfForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -494,7 +745,7 @@
         }
       });
 
-      // Modal for viewing full article, editing title/excerpt, and viewing history
+      // Modal for viewing full article, editing metadata/status, and viewing history
       const modal = document.querySelector('[data-admin-modal]');
       const modalBody = document.querySelector('[data-admin-modal-body]');
       document.querySelector('[data-close-admin-modal]').addEventListener('click', () => modal.classList.remove('open'));
@@ -510,15 +761,44 @@
               By ${escapeHtml(article.author_name)} (${escapeHtml(article.author_email)}) &middot; ${escapeHtml(article.category_name || article.category_slug)}
             </p>
             <form data-modal-edit-form data-id="${article.id}" style="margin-bottom:20px; padding:16px; background:var(--bg-subtle); border-radius:8px;">
-              <div class="form-group">
-                <label class="form-label">Edit Title</label>
-                <input type="text" class="form-input" name="title" value="${escapeHtml(article.title)}" required />
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Edit Title</label>
+                  <input type="text" class="form-input" name="title" value="${escapeHtml(article.title)}" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">URL Slug (301 redirect created if changed)</label>
+                  <input type="text" class="form-input" name="slug" value="${escapeHtml(article.slug)}" required />
+                </div>
               </div>
               <div class="form-group">
                 <label class="form-label">Edit Excerpt</label>
                 <textarea rows="2" class="form-textarea" name="excerpt" required>${escapeHtml(article.excerpt)}</textarea>
               </div>
-              <button type="submit" class="btn btn-primary btn-sm">Save &amp; Publish</button>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Meta Title</label>
+                  <input type="text" class="form-input" name="meta_title" value="${escapeHtml(article.meta_title || '')}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Status</label>
+                  <select class="form-select" name="status">
+                    ${['draft', 'pending_review', 'under_review', 'revision_requested', 'resubmitted', 'approved', 'published', 'rejected'].map((st) => `<option value="${st}" ${article.status === st ? 'selected' : ''}>${st.replace('_', ' ')}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Meta Description</label>
+                <textarea rows="2" class="form-textarea" name="meta_description">${escapeHtml(article.meta_description || '')}</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Editorial Feedback / Notes</label>
+                <input type="text" class="form-input" name="feedback" value="${escapeHtml(article.admin_feedback || '')}" />
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                <button type="button" class="btn btn-danger btn-sm" data-modal-del-article="${article.id}">Delete Article</button>
+              </div>
             </form>
             <div class="editorial-prose" style="border-top:1px solid var(--border-light); padding-top:16px;">
               ${article.content_html}
@@ -534,8 +814,15 @@
             const fd = new FormData(ev.target);
             const res = await apiFetch(`/api/admin/articles/${article.id}/review`, {
               method: 'POST',
-              body: JSON.stringify({ status: 'published', title: fd.get('title'), excerpt: fd.get('excerpt') })
+              body: JSON.stringify(Object.fromEntries(fd.entries()))
             });
+            showStatus(res.message);
+            modal.classList.remove('open');
+            await loadOverview();
+          });
+          modalBody.querySelector('[data-modal-del-article]').addEventListener('click', async () => {
+            if (!window.confirm('Delete this article?')) return;
+            const res = await apiFetch(`/api/admin/articles/${article.id}`, { method: 'DELETE' });
             showStatus(res.message);
             modal.classList.remove('open');
             await loadOverview();
@@ -562,6 +849,43 @@
             method: 'POST',
             body: JSON.stringify({ status: cBtn.dataset.next })
           });
+          showStatus(res.message);
+          await loadOverview();
+          return;
+        }
+
+        const delUserBtn = e.target.closest('[data-del-user]');
+        if (delUserBtn) {
+          if (!window.confirm('Safely delete this user account and revoke active sessions?')) return;
+          try {
+            const res = await apiFetch(`/api/admin/contributors/${delUserBtn.dataset.delUser}`, { method: 'DELETE' });
+            showStatus(res.message);
+            await loadOverview();
+          } catch (err) {
+            showStatus(err.message, true);
+          }
+          return;
+        }
+
+        const delTagBtn = e.target.closest('[data-del-tag]');
+        if (delTagBtn) {
+          const res = await apiFetch(`/api/admin/tags/${delTagBtn.dataset.delTag}`, { method: 'DELETE' });
+          showStatus(res.message);
+          await loadOverview();
+          return;
+        }
+
+        const delMsgBtn = e.target.closest('[data-del-msg]');
+        if (delMsgBtn) {
+          const res = await apiFetch(`/api/admin/contact/${delMsgBtn.dataset.delMsg}`, { method: 'DELETE' });
+          showStatus(res.message);
+          await loadOverview();
+          return;
+        }
+
+        const delSubBtn = e.target.closest('[data-del-sub]');
+        if (delSubBtn) {
+          const res = await apiFetch(`/api/admin/newsletter/${delSubBtn.dataset.delSub}`, { method: 'DELETE' });
           showStatus(res.message);
           await loadOverview();
           return;

@@ -34,9 +34,12 @@
           <div class="dash-nav-label">Author Dashboard</div>
           <ul class="dash-nav-list">
             <li><button type="button" class="dash-nav-item active" data-tab="overview">Overview</button></li>
-            <li><button type="button" class="dash-nav-item" data-tab="editor">Submit New Article</button></li>
-            <li><button type="button" class="dash-nav-item" data-tab="submissions">My Submissions</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="editor">Create New Article</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="submissions" data-sub-filter="all">My Submissions</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="published">Published Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="submissions" data-sub-filter="draft">Draft Articles</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="submissions" data-sub-filter="pending_review">Pending Review</button></li>
+            <li><button type="button" class="dash-nav-item" data-tab="submissions" data-sub-filter="revision_requested">Revision Requested</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="rejected">Rejected Articles</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="profile">My Profile</button></li>
             <li><button type="button" class="dash-nav-item" data-tab="settings">Account Settings</button></li>
@@ -128,10 +131,14 @@
                   <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H1">H1</button>
                   <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H2">H2</button>
                   <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H3">H3</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="H4">H4</button>
                   <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="P">&para;</button>
                   <button type="button" class="editor-tool-btn" data-cmd="insertUnorderedList">&bull; List</button>
                   <button type="button" class="editor-tool-btn" data-cmd="insertOrderedList">1. List</button>
                   <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="BLOCKQUOTE">&ldquo;&rdquo;</button>
+                  <button type="button" class="editor-tool-btn" data-cmd="formatBlock" data-val="PRE">&lt;/&gt;</button>
+                  <button type="button" class="editor-tool-btn" data-insert-table>Table</button>
+                  <button type="button" class="editor-tool-btn" data-insert-inline-img>Image</button>
                   <button type="button" class="editor-tool-btn" data-cmd="justifyLeft">Left</button>
                   <button type="button" class="editor-tool-btn" data-cmd="justifyCenter">Center</button>
                   <button type="button" class="editor-tool-btn" data-cmd="justifyRight">Right</button>
@@ -177,9 +184,20 @@
                   <div class="field-hint">Aim for 140&ndash;160 characters that describe the article honestly.</div>
                 </div>
 
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="art-slug" class="form-label">Custom URL slug</label>
+                    <input id="art-slug" type="text" class="form-input" placeholder="your-article-url" />
+                  </div>
+                  <div class="form-group">
+                    <label for="art-tags" class="form-label">Tags (comma-separated)</label>
+                    <input id="art-tags" type="text" class="form-input" placeholder="e.g. SEO, Cloud, AI" />
+                  </div>
+                </div>
+
                 <div class="form-group">
-                  <label for="art-slug" class="form-label">Custom URL slug</label>
-                  <input id="art-slug" type="text" class="form-input" placeholder="your-article-url" />
+                  <label for="art-meta-keywords" class="form-label">Meta keywords (optional)</label>
+                  <input id="art-meta-keywords" type="text" class="form-input" placeholder="primary keyword, secondary keyword" />
                 </div>
 
                 <div class="search-preview-box">
@@ -370,6 +388,26 @@
               <label for="prof-bio" class="form-label">About / Author Bio</label>
               <textarea id="prof-bio" rows="4" class="form-textarea" placeholder="Tell readers about your background and expertise..."></textarea>
             </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prof-website" class="form-label">Website URL</label>
+                <input id="prof-website" type="url" class="form-input" placeholder="https://yourwebsite.com" />
+              </div>
+              <div class="form-group">
+                <label for="prof-twitter" class="form-label">X / Twitter URL</label>
+                <input id="prof-twitter" type="url" class="form-input" placeholder="https://x.com/username" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prof-linkedin" class="form-label">LinkedIn URL</label>
+                <input id="prof-linkedin" type="url" class="form-input" placeholder="https://linkedin.com/in/username" />
+              </div>
+              <div class="form-group">
+                <label for="prof-github" class="form-label">GitHub URL</label>
+                <input id="prof-github" type="url" class="form-input" placeholder="https://github.com/username" />
+              </div>
+            </div>
             <button type="submit" class="btn btn-primary">Save Profile</button>
             <div class="form-status" data-form-status role="status" aria-live="polite"></div>
           </form>
@@ -464,12 +502,31 @@
       // Tab switching
       const navBtns = document.querySelectorAll('.dash-nav-item[data-tab]');
       const panels = document.querySelectorAll('[data-panel]');
-      function switchTab(tabName) {
-        navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      let activeSubFilter = 'all';
+      function switchTab(tabName, subFilter = 'all') {
+        activeSubFilter = subFilter || 'all';
+        navBtns.forEach((b) => {
+          const matchTab = b.dataset.tab === tabName;
+          const matchFilter = b.dataset.subFilter ? b.dataset.subFilter === activeSubFilter : true;
+          b.classList.toggle('active', matchTab && matchFilter);
+        });
         panels.forEach((p) => { p.style.display = p.dataset.panel === tabName ? 'block' : 'none'; });
         sidebar.classList.remove('open');
+        if (tabName === 'submissions' && typeof window.renderSubmissionsTable === 'function') {
+          window.renderSubmissionsTable();
+        }
       }
-      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab, b.dataset.subFilter || 'all')));
+
+      if (meRes.user) {
+        if (document.getElementById('prof-website')) document.getElementById('prof-website').value = meRes.user.website_url || '';
+        try {
+          const soc = JSON.parse(meRes.user.social_links_json || '{}');
+          if (document.getElementById('prof-twitter')) document.getElementById('prof-twitter').value = soc.twitter || '';
+          if (document.getElementById('prof-linkedin')) document.getElementById('prof-linkedin').value = soc.linkedin || '';
+          if (document.getElementById('prof-github')) document.getElementById('prof-github').value = soc.github || '';
+        } catch {}
+      }
 
       const banner = document.querySelector('[data-dash-banner]');
       if (new URLSearchParams(window.location.search).get('error') === 'access_denied') {
@@ -597,6 +654,35 @@
         if (url) document.execCommand('createLink', false, url);
       });
 
+      const insertTableBtn = document.querySelector('[data-insert-table]');
+      if (insertTableBtn) {
+        insertTableBtn.addEventListener('click', () => {
+          document.execCommand('insertHTML', false, '<table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>Data 1</td><td>Data 2</td></tr></tbody></table><p></p>');
+          editorArea.focus();
+        });
+      }
+
+      const insertImgBtn = document.querySelector('[data-insert-inline-img]');
+      if (insertImgBtn) {
+        insertImgBtn.addEventListener('click', () => {
+          const url = window.prompt('Enter image URL (https://...):', 'https://');
+          const alt = url ? (window.prompt('Enter image alt text:', '') || '') : '';
+          if (url) {
+            document.execCommand('insertHTML', false, `<figure><img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" /><figcaption>${escapeHtml(alt)}</figcaption></figure><p></p>`);
+            editorArea.focus();
+          }
+        });
+      }
+
+      let isEditorDirty = false;
+      form.addEventListener('input', () => { isEditorDirty = true; });
+      window.addEventListener('beforeunload', (e) => {
+        if (isEditorDirty) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
       document.getElementById('art-image-file').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -635,8 +721,10 @@
           excerpt: document.getElementById('art-excerpt').value,
           content_html: editorArea.innerHTML,
           faqs: collectFaqs(),
+          tags: document.getElementById('art-tags') ? document.getElementById('art-tags').value : '',
           meta_title: document.getElementById('art-meta-title').value,
           meta_description: document.getElementById('art-meta-desc').value,
+          meta_keywords: document.getElementById('art-meta-keywords') ? document.getElementById('art-meta-keywords').value : '',
           slug: document.getElementById('art-slug').value,
           canonical_url: document.getElementById('art-canonical').value,
           original_confirmed: document.getElementById('art-original-confirm').checked,
@@ -647,6 +735,7 @@
           const res = editId
             ? await apiFetch(`/api/contributor/articles/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
             : await apiFetch('/api/contributor/articles', { method: 'POST', body: JSON.stringify(payload) });
+          isEditorDirty = false;
           statusEl.textContent = res.message;
           statusEl.className = 'form-status visible';
           await loadDashboard();
@@ -706,20 +795,26 @@
             <td>${escapeHtml(a.admin_feedback || '—')}</td>
             <td>
               <div class="admin-actions">
-                ${a.status !== 'published' ? `<button type="button" class="btn btn-outline btn-sm" data-edit-art="${a.id}">Edit</button>` : ''}
-                ${a.status === 'published' ? `<a href="/blog/${encodeURIComponent(a.slug)}" class="btn btn-outline btn-sm">View Live</a>` : ''}
+                ${a.status !== 'published' ? `<button type="button" class="btn btn-outline btn-sm" data-edit-art="${a.id}">Edit</button><button type="button" class="btn btn-danger btn-sm" data-delete-art="${a.id}">Delete</button>` : ''}
+                ${a.status === 'published' ? `<a href="/blog/${encodeURIComponent(a.slug)}/" class="btn btn-outline btn-sm">View Live</a>` : ''}
               </div>
             </td>
           </tr>
         `;
 
-        document.querySelector('[data-tbody-all]').innerHTML = articles.length
-          ? articles.map(rowHtml).join('')
-          : '<tr><td colspan="5" style="color:var(--ink-muted);">No submissions yet.</td></tr>';
+        window.renderSubmissionsTable = function renderSubmissionsTable() {
+          const filtered = activeSubFilter === 'all'
+            ? articles
+            : articles.filter((a) => a.status === activeSubFilter || (activeSubFilter === 'pending_review' && (a.status === 'under_review' || a.status === 'resubmitted')));
+          document.querySelector('[data-tbody-all]').innerHTML = filtered.length
+            ? filtered.map(rowHtml).join('')
+            : '<tr><td colspan="5" style="color:var(--ink-muted);">No articles in this view yet.</td></tr>';
+        };
+        window.renderSubmissionsTable();
 
         const pub = articles.filter((a) => a.status === 'published');
         document.querySelector('[data-tbody-published]').innerHTML = pub.length
-          ? pub.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.category_name || a.category_slug)}</td><td>${a.views || 0}</td><td>${escapeHtml((a.published_at || '').slice(0, 10))}</td><td><a href="/blog/${encodeURIComponent(a.slug)}" class="btn btn-outline btn-sm">View Live</a></td></tr>`).join('')
+          ? pub.map((a) => `<tr><td><strong>${escapeHtml(a.title)}</strong></td><td>${escapeHtml(a.category_name || a.category_slug)}</td><td>${a.views || 0}</td><td>${escapeHtml((a.published_at || '').slice(0, 10))}</td><td><a href="/blog/${encodeURIComponent(a.slug)}/" class="btn btn-outline btn-sm">View Live</a></td></tr>`).join('')
           : '<tr><td colspan="5" style="color:var(--ink-muted);">No published articles yet.</td></tr>';
 
         const rej = articles.filter((a) => a.status === 'rejected');
@@ -732,7 +827,18 @@
           : '<tr><td colspan="4" style="color:var(--ink-muted);">No activity yet.</td></tr>';
       }
 
-      document.querySelector('main').addEventListener('click', (e) => {
+      document.querySelector('main').addEventListener('click', async (e) => {
+        const delBtn = e.target.closest('[data-delete-art]');
+        if (delBtn) {
+          if (!window.confirm('Delete this article draft/submission?')) return;
+          try {
+            await apiFetch(`/api/contributor/articles/${delBtn.dataset.deleteArt}`, { method: 'DELETE' });
+            await loadDashboard();
+          } catch (err) {
+            window.alert(err.message);
+          }
+          return;
+        }
         const btn = e.target.closest('[data-edit-art]');
         if (!btn) return;
         const art = cachedArticles.find((a) => String(a.id) === btn.dataset.editArt);
@@ -746,6 +852,8 @@
         document.getElementById('art-excerpt').value = art.excerpt;
         document.getElementById('art-meta-title').value = art.meta_title || '';
         document.getElementById('art-meta-desc').value = art.meta_description || '';
+        if (document.getElementById('art-meta-keywords')) document.getElementById('art-meta-keywords').value = art.meta_keywords || '';
+        if (document.getElementById('art-tags')) document.getElementById('art-tags').value = Array.isArray(art.tags) ? art.tags.map((t) => t.name).join(', ') : '';
         document.getElementById('art-slug').value = art.slug || '';
         document.getElementById('art-canonical').value = art.canonical_url || '';
         document.querySelector('[data-editor-heading]').textContent = 'Edit Article';
@@ -767,7 +875,13 @@
               full_name: document.getElementById('prof-name').value,
               username: document.getElementById('prof-username').value,
               bio: document.getElementById('prof-bio').value,
-              avatar_url: document.getElementById('prof-avatar-url').value
+              avatar_url: document.getElementById('prof-avatar-url').value,
+              website_url: document.getElementById('prof-website') ? document.getElementById('prof-website').value : '',
+              social_links: {
+                twitter: document.getElementById('prof-twitter') ? document.getElementById('prof-twitter').value : '',
+                linkedin: document.getElementById('prof-linkedin') ? document.getElementById('prof-linkedin').value : '',
+                github: document.getElementById('prof-github') ? document.getElementById('prof-github').value : ''
+              }
             })
           });
           if (res.username) {

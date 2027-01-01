@@ -106,10 +106,11 @@ function getAuthenticatedUser(req) {
   const tokenHash = hashToken(rawToken);
   const now = Math.floor(Date.now() / 1000);
   const row = db.prepare(`
-    SELECT u.id, u.full_name, u.username, u.email, u.role, u.email_verified, u.status, u.bio, u.avatar_url, u.created_at
+    SELECT u.id, u.full_name, u.username, u.email, u.role, u.email_verified, u.status, u.bio, u.avatar_url,
+           u.website_url, u.social_links_json, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
-    WHERE s.token_hash = ? AND s.expires_at > ?
+    WHERE s.token_hash = ? AND s.expires_at > ? AND u.deleted_at IS NULL
   `).get(tokenHash, now);
 
   if (!row || row.status !== 'active') return null;
@@ -193,15 +194,66 @@ function recordHistory(articleId, actorId, actorRole, action, notes = '') {
   ).run(articleId, actorId, actorRole, action, notes);
 }
 
-function serveStaticFile(res, filePath) {
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1>404 — Page Not Found</h1><p><a href="/">Return to ReadMint</a></p>');
+function syncArticleTags(articleId, rawTags) {
+  db.prepare('DELETE FROM article_tags WHERE article_id = ?').run(articleId);
+  const tagList = Array.isArray(rawTags)
+    ? rawTags
+    : String(rawTags || '').split(',');
+  const cleanNames = [...new Set(tagList.map((t) => String(t || '').trim()).filter(Boolean))].slice(0, 15);
+  const upsertTag = db.prepare('INSERT OR IGNORE INTO tags (slug, name) VALUES (?, ?)');
+  const getTag = db.prepare('SELECT id FROM tags WHERE slug = ?');
+  const linkTag = db.prepare('INSERT OR IGNORE INTO article_tags (article_id, tag_id) VALUES (?, ?)');
+  for (const name of cleanNames) {
+    const tSlug = slugify(name);
+    if (!tSlug) continue;
+    upsertTag.run(tSlug, name);
+    const row = getTag.get(tSlug);
+    if (row) linkTag.run(articleId, row.id);
+  }
+}
+
+function getArticleTags(articleId) {
+  return db.prepare(`
+    SELECT t.id, t.slug, t.name
+    FROM tags t
+    JOIN article_tags at ON at.tag_id = t.id
+    WHERE at.article_id = ?
+    ORDER BY t.name ASC
+  `).all(articleId);
+}
+
+function syncArticleFaqs(articleId, faqs) {
+  db.prepare('DELETE FROM article_faqs WHERE article_id = ?').run(articleId);
+  const ins = db.prepare('INSERT INTO article_faqs (article_id, question, answer, sort_order) VALUES (?, ?, ?, ?)');
+  faqs.forEach((f, idx) => {
+    ins.run(articleId, String(f.question).trim(), String(f.answer).trim(), idx);
+  });
+}
+
+function recordRevision(articleId, editorId, title, excerpt, contentHtml, notes = '') {
+  db.prepare(
+    'INSERT INTO article_revisions (article_id, editor_id, title, excerpt, content_html, notes) VALUES (?, ?, ?, ?, ?, ?)'
+  ).run(articleId, editorId || null, title, excerpt || '', contentHtml, notes);
+}
+
+function serve404(res) {
+  const notFoundPath = path.join(ROOT_DIR, '404.html');
+  if (fs.existsSync(notFoundPath)) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, follow' });
+    fs.createReadStream(notFoundPath).pipe(res);
     return;
+  }
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end('<h1>404 — Page Not Found</h1><p><a href="/">Return to ReadMint</a></p>');
+}
+
+function serveStaticFile(res, filePath, extraHeaders = {}) {
+  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    return serve404(res);
   }
   const ext = path.extname(filePath).toLowerCase();
   const mime = MIME_TYPES[ext] || 'application/octet-stream';
-  res.writeHead(200, { 'Content-Type': mime });
+  res.writeHead(200, { 'Content-Type': mime, ...extraHeaders });
   fs.createReadStream(filePath).pipe(res);
 }
 
@@ -212,26 +264,39 @@ async function handleRequest(req, res) {
   const user = getAuthenticatedUser(req);
 
   // =========================================================================
+  // 0. Dynamic 301 Redirects (SEO Slug Changes)
+  // =========================================================================
+  if (method === 'GET' || method === 'HEAD') {
+    const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    const redir = db.prepare('SELECT to_path, status_code FROM redirects WHERE from_path = ? OR from_path = ?').get(pathname, cleanPath);
+    if (redir) {
+      res.writeHead(redir.status_code || 301, { Location: redir.to_path, 'Cache-Control': 'public, max-age=3600' });
+      res.end();
+      return;
+    }
+  }
+
+  // =========================================================================
   // 1. Strict Server-Side Page Guards
   // =========================================================================
-  if (method === 'GET' && pathname === '/admin.html') {
+  if (method === 'GET' && (pathname === '/admin.html' || pathname === '/admin/dashboard' || pathname === '/admin/dashboard/')) {
     if (!user) {
-      return redirect(res, '/sign-in.html?redirect=/admin.html');
+      return redirect(res, '/super-admin/login/?redirect=/admin.html');
     }
     if (!isSuperAdmin(user)) {
       return redirect(res, '/dashboard.html?error=access_denied');
     }
-    return serveStaticFile(res, path.join(ROOT_DIR, 'admin.html'));
+    return serveStaticFile(res, path.join(ROOT_DIR, 'admin.html'), { 'X-Robots-Tag': 'noindex, nofollow' });
   }
 
-  if (method === 'GET' && pathname === '/dashboard.html') {
+  if (method === 'GET' && (pathname === '/dashboard.html' || pathname === '/contributor/dashboard' || pathname === '/contributor/dashboard/')) {
     if (!user) {
-      return redirect(res, '/sign-in.html?redirect=/dashboard.html');
+      return redirect(res, '/contributor/login/?redirect=/dashboard.html');
     }
     if (!user.email_verified) {
       return redirect(res, `/sign-in.html?verify=1&email=${encodeURIComponent(user.email)}`);
     }
-    return serveStaticFile(res, path.join(ROOT_DIR, 'dashboard.html'));
+    return serveStaticFile(res, path.join(ROOT_DIR, 'dashboard.html'), { 'X-Robots-Tag': 'noindex, nofollow' });
   }
 
   if (method === 'GET' && pathname === '/favicon.ico') {
@@ -240,13 +305,33 @@ async function handleRequest(req, res) {
     return;
   }
 
-  // Dynamic XML Sitemap
+  // Dynamic XML Sitemap (Publicly Indexable Pages Only)
   if (method === 'GET' && pathname === '/sitemap.xml') {
-    const published = db.prepare("SELECT slug, updated_at FROM articles WHERE status = 'published' ORDER BY published_at DESC").all();
-    const staticPages = ['/', '/category.html', '/write-for-us.html', '/about.html', '/contact.html', '/privacy-policy.html', '/terms.html'];
+    const base = env.BASE_URL.includes('localhost') && req.headers.host && !req.headers.host.includes('localhost')
+      ? `https://${req.headers.host}`
+      : env.BASE_URL;
+    const published = db.prepare(
+      "SELECT slug, updated_at, published_at FROM articles WHERE status = 'published' AND deleted_at IS NULL ORDER BY COALESCE(published_at, updated_at) DESC"
+    ).all();
+    const activeCats = db.prepare(`
+      SELECT DISTINCT c.slug
+      FROM categories c
+      JOIN articles a ON a.category_slug = c.slug
+      WHERE a.status = 'published' AND a.deleted_at IS NULL
+    `).all();
+    const activeAuthors = db.prepare(`
+      SELECT DISTINCT COALESCE(NULLIF(u.username, ''), u.full_name) AS uname
+      FROM users u
+      JOIN articles a ON a.author_id = u.id
+      WHERE a.status = 'published' AND a.deleted_at IS NULL AND u.deleted_at IS NULL
+    `).all();
+
+    const staticPages = ['/', '/blog/', '/about-us/', '/write-for-us.html', '/contact-us/', '/privacy-policy.html', '/terms.html'];
     const urls = [
-      ...staticPages.map((p) => `<url><loc>${env.BASE_URL}${p}</loc><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`),
-      ...published.map((a) => `<url><loc>${env.BASE_URL}/blog/${encodeURIComponent(a.slug)}</loc><lastmod>${(a.updated_at || '').slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`)
+      ...staticPages.map((p) => `<url><loc>${base}${p}</loc><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`),
+      ...activeCats.map((c) => `<url><loc>${base}/category/${encodeURIComponent(c.slug)}/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`),
+      ...activeAuthors.map((u) => `<url><loc>${base}/author/${encodeURIComponent(slugify(u.uname))}/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`),
+      ...published.map((a) => `<url><loc>${base}/blog/${encodeURIComponent(a.slug)}/</loc><lastmod>${(a.updated_at || a.published_at || '').slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`)
     ];
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
     res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`);
@@ -414,6 +499,14 @@ async function handleRequest(req, res) {
     const username = slugify(rawUsername || fullName || user.email.split('@')[0]);
     const bio = String(body.bio || '').trim();
     const avatarUrl = body.avatar_url !== undefined ? String(body.avatar_url || '').trim() : (user.avatar_url || '');
+    const websiteUrl = body.website_url !== undefined ? String(body.website_url || '').trim() : (user.website_url || '');
+    const socialLinks = body.social_links && typeof body.social_links === 'object'
+      ? JSON.stringify({
+          twitter: String(body.social_links.twitter || '').trim(),
+          linkedin: String(body.social_links.linkedin || '').trim(),
+          github: String(body.social_links.github || '').trim()
+        })
+      : (user.social_links_json || '{}');
     if (fullName.length < 2) {
       return sendJson(res, 400, { error: 'Full name must be at least 2 characters.' });
     }
@@ -421,8 +514,8 @@ async function handleRequest(req, res) {
     if (taken) {
       return sendJson(res, 409, { error: 'That username is already taken. Please choose another.' });
     }
-    db.prepare('UPDATE users SET full_name = ?, username = ?, bio = ?, avatar_url = ? WHERE id = ?')
-      .run(fullName, username, bio, avatarUrl, user.id);
+    db.prepare('UPDATE users SET full_name = ?, username = ?, bio = ?, avatar_url = ?, website_url = ?, social_links_json = ? WHERE id = ?')
+      .run(fullName, username, bio, avatarUrl, websiteUrl, socialLinks, user.id);
     db.prepare('UPDATE articles SET author_name = ? WHERE author_id = ?').run(fullName, user.id);
     return sendJson(res, 200, { message: 'Profile updated successfully.', username });
   }
@@ -615,30 +708,62 @@ async function handleRequest(req, res) {
     const categories = db.prepare(`
       SELECT c.*, COUNT(a.id) AS article_count
       FROM categories c
-      LEFT JOIN articles a ON a.category_slug = c.slug AND a.status = 'published'
+      LEFT JOIN articles a ON a.category_slug = c.slug AND a.status = 'published' AND a.deleted_at IS NULL
       GROUP BY c.id
       ORDER BY c.id ASC
     `).all();
     return sendJson(res, 200, { categories });
   }
 
+  if (method === 'GET' && pathname === '/api/tags') {
+    const tags = db.prepare(`
+      SELECT t.*, COUNT(a.id) AS article_count
+      FROM tags t
+      LEFT JOIN article_tags at ON at.tag_id = t.id
+      LEFT JOIN articles a ON a.id = at.article_id AND a.status = 'published' AND a.deleted_at IS NULL
+      GROUP BY t.id
+      HAVING article_count > 0
+      ORDER BY article_count DESC, t.name ASC
+    `).all();
+    return sendJson(res, 200, { tags });
+  }
+
   if (method === 'GET' && pathname === '/api/articles') {
     const cat = reqUrl.searchParams.get('cat');
+    const tag = reqUrl.searchParams.get('tag');
     const q = (reqUrl.searchParams.get('q') || '').trim().toLowerCase();
+    const sort = (reqUrl.searchParams.get('sort') || 'recent').toLowerCase();
+    const page = Math.max(1, parseInt(reqUrl.searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(reqUrl.searchParams.get('limit') || '50', 10) || 50));
+
+    const orderClause = sort === 'popular'
+      ? 'ORDER BY a.views DESC, COALESCE(a.published_at, a.created_at) DESC'
+      : 'ORDER BY a.is_featured DESC, COALESCE(a.published_at, a.created_at) DESC';
 
     let rows = db.prepare(`
       SELECT a.id, a.slug, a.title, a.category_slug, c.name AS category_name,
-             a.excerpt, a.featured_image, a.author_name, u.username AS author_username,
-             a.read_time_min, a.is_featured, a.published_at, a.created_at
+             a.excerpt, a.featured_image, a.image_alt, a.author_name, u.username AS author_username,
+             u.avatar_url AS author_avatar, a.read_time_min, a.is_featured, a.views, a.published_at, a.created_at
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
       LEFT JOIN users u ON u.id = a.author_id
-      WHERE a.status = 'published'
-      ORDER BY a.is_featured DESC, COALESCE(a.published_at, a.created_at) DESC
+      WHERE a.status = 'published' AND a.deleted_at IS NULL
+      ${orderClause}
     `).all();
 
     if (cat && cat !== 'all') {
       rows = rows.filter((r) => r.category_slug === cat);
+    }
+    if (tag) {
+      const taggedIds = new Set(
+        db.prepare(`
+          SELECT at.article_id
+          FROM article_tags at
+          JOIN tags t ON t.id = at.tag_id
+          WHERE t.slug = ?
+        `).all(tag).map((r) => r.article_id)
+      );
+      rows = rows.filter((r) => taggedIds.has(r.id));
     }
     if (q) {
       rows = rows.filter(
@@ -650,17 +775,23 @@ async function handleRequest(req, res) {
       );
     }
 
-    return sendJson(res, 200, { articles: rows });
+    const total = rows.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const offset = (page - 1) * limit;
+    const paged = rows.slice(offset, offset + limit);
+
+    return sendJson(res, 200, { articles: paged, total, page, totalPages });
   }
 
   if (method === 'GET' && pathname.startsWith('/api/articles/')) {
-    const slug = pathname.replace('/api/articles/', '').trim();
+    const slug = pathname.replace('/api/articles/', '').replace(/\/+$/, '').trim();
     const article = db.prepare(`
-      SELECT a.*, c.name AS category_name, u.username AS author_username, u.avatar_url AS author_avatar
+      SELECT a.*, c.name AS category_name, u.username AS author_username, u.avatar_url AS author_avatar,
+             u.bio AS author_bio, u.website_url AS author_website, u.social_links_json AS author_social
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
       LEFT JOIN users u ON u.id = a.author_id
-      WHERE a.slug = ? AND a.status = 'published'
+      WHERE a.slug = ? AND a.status = 'published' AND a.deleted_at IS NULL
     `).get(slug);
 
     if (!article) {
@@ -669,12 +800,29 @@ async function handleRequest(req, res) {
 
     db.prepare('UPDATE articles SET views = COALESCE(views, 0) + 1 WHERE id = ?').run(article.id);
 
-    // Re-enforce external link policy on output: rel="nofollow" unless Super Admin approved
     const { sanitizedHtml } = sanitizeArticleHtml(
       article.content_html,
       article.dofollow_approved === 1,
       env.BASE_URL
     );
+
+    const tags = getArticleTags(article.id);
+    const pubTime = article.published_at || article.created_at;
+    const prevArticle = db.prepare(`
+      SELECT slug, title FROM articles
+      WHERE status = 'published' AND deleted_at IS NULL AND id != ?
+        AND COALESCE(published_at, created_at) <= ?
+      ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT 1
+    `).get(article.id, pubTime) || null;
+    const nextArticle = db.prepare(`
+      SELECT slug, title FROM articles
+      WHERE status = 'published' AND deleted_at IS NULL AND id != ?
+        AND COALESCE(published_at, created_at) >= ?
+      ORDER BY COALESCE(published_at, created_at) ASC, id ASC LIMIT 1
+    `).get(article.id, pubTime) || null;
+
+    let authorSocial = {};
+    try { authorSocial = JSON.parse(article.author_social || '{}'); } catch {}
 
     return sendJson(res, 200, {
       article: {
@@ -688,27 +836,35 @@ async function handleRequest(req, res) {
         image_alt: article.image_alt || article.title,
         image_caption: article.image_caption || '',
         faqs: JSON.parse(article.faqs_json || '[]'),
+        tags,
         meta_title: article.meta_title || article.title,
         meta_description: article.meta_description || article.excerpt,
-        canonical_url: article.canonical_url || `${env.BASE_URL}/blog/${article.slug}`,
+        meta_keywords: article.meta_keywords || '',
+        canonical_url: article.canonical_url || `${env.BASE_URL}/blog/${article.slug}/`,
         author_name: article.author_name,
         author_username: article.author_username || '',
         author_avatar: article.author_avatar || '',
+        author_bio: article.author_bio || '',
+        author_website: article.author_website || '',
+        author_social: authorSocial,
         read_time_min: article.read_time_min,
-        published_at: article.published_at || article.created_at
+        views: (article.views || 0) + 1,
+        published_at: article.published_at || article.created_at,
+        updated_at: article.updated_at || article.published_at || article.created_at,
+        prev_article: prevArticle,
+        next_article: nextArticle
       }
     });
   }
 
   if (method === 'GET' && pathname.startsWith('/api/authors/')) {
-    const uname = slugify(pathname.replace('/api/authors/', '').trim());
+    const uname = slugify(pathname.replace('/api/authors/', '').replace(/\/+$/, '').trim());
     let author = db.prepare(
-      'SELECT id, full_name, username, email, bio, avatar_url, created_at FROM users WHERE username = ?'
+      'SELECT id, full_name, username, email, bio, avatar_url, website_url, social_links_json, created_at FROM users WHERE username = ? AND deleted_at IS NULL'
     ).get(uname);
 
     if (!author) {
-      // Fallback match by slugified full_name if username not saved yet
-      const allUsers = db.prepare('SELECT id, full_name, username, email, bio, avatar_url, created_at FROM users').all();
+      const allUsers = db.prepare('SELECT id, full_name, username, email, bio, avatar_url, website_url, social_links_json, created_at FROM users WHERE deleted_at IS NULL').all();
       author = allUsers.find((u) => slugify(u.username || u.full_name) === uname) || null;
     }
 
@@ -716,14 +872,24 @@ async function handleRequest(req, res) {
       return sendJson(res, 404, { error: 'Author profile not found.' });
     }
 
-    const articles = db.prepare(`
+    const page = Math.max(1, parseInt(reqUrl.searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(reqUrl.searchParams.get('limit') || '12', 10) || 12));
+
+    const allArticles = db.prepare(`
       SELECT a.slug, a.title, a.category_slug, c.name AS category_name,
-             a.excerpt, a.featured_image, a.read_time_min, a.published_at, a.created_at
+             a.excerpt, a.featured_image, a.read_time_min, a.views, a.published_at, a.created_at
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
-      WHERE a.author_id = ? AND a.status = 'published'
+      WHERE a.author_id = ? AND a.status = 'published' AND a.deleted_at IS NULL
       ORDER BY COALESCE(a.published_at, a.created_at) DESC
     `).all(author.id);
+
+    const total = allArticles.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const articles = allArticles.slice((page - 1) * limit, page * limit);
+
+    let socialLinks = {};
+    try { socialLinks = JSON.parse(author.social_links_json || '{}'); } catch {}
 
     return sendJson(res, 200, {
       author: {
@@ -732,21 +898,36 @@ async function handleRequest(req, res) {
         email: author.email,
         bio: author.bio || '',
         avatar_url: author.avatar_url || '',
+        website_url: author.website_url || '',
+        social_links: socialLinks,
         created_at: author.created_at
       },
-      articles
+      articles,
+      total,
+      page,
+      totalPages
     });
   }
 
   if (method === 'POST' && pathname === '/api/contact') {
     const body = await readJsonBody(req);
     const name = String(body.name || '').trim();
-    const email = String(body.email || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
     const subject = String(body.subject || '').trim();
     const message = String(body.message || '').trim();
+    const honeypot = String(body.website || '').trim();
 
+    if (honeypot) {
+      return sendJson(res, 400, { error: 'Spam check failed.' });
+    }
     if (!name || !email || !subject || !message) {
       return sendJson(res, 400, { error: 'All fields are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return sendJson(res, 400, { error: 'Please enter a valid email address.' });
+    }
+    if (message.length < 10) {
+      return sendJson(res, 400, { error: 'Message must be at least 10 characters.' });
     }
 
     db.prepare(
@@ -754,6 +935,24 @@ async function handleRequest(req, res) {
     ).run(name, email, subject, message);
 
     return sendJson(res, 201, { message: 'Thank you! Your message has been sent to our editorial team.' });
+  }
+
+  if (method === 'POST' && pathname === '/api/newsletter') {
+    const body = await readJsonBody(req);
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return sendJson(res, 400, { error: 'Please enter a valid email address.' });
+    }
+    const existing = db.prepare('SELECT id, status FROM newsletter_subscribers WHERE email = ?').get(email);
+    if (existing) {
+      if (existing.status === 'active') {
+        return sendJson(res, 200, { message: 'You are already subscribed to the ReadMint newsletter!' });
+      }
+      db.prepare("UPDATE newsletter_subscribers SET status = 'active' WHERE id = ?").run(existing.id);
+      return sendJson(res, 200, { message: 'Welcome back! Your newsletter subscription has been reactivated.' });
+    }
+    db.prepare('INSERT INTO newsletter_subscribers (email) VALUES (?)').run(email);
+    return sendJson(res, 201, { message: 'Thank you for subscribing to our weekly editorial digest.' });
   }
 
   // =========================================================================
@@ -790,20 +989,43 @@ async function handleRequest(req, res) {
       SELECT a.*, c.name AS category_name
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
-      WHERE a.author_id = ?
+      WHERE a.author_id = ? AND a.deleted_at IS NULL
       ORDER BY a.updated_at DESC
-    `).all(user.id);
+    `).all(user.id).map((a) => ({
+      ...a,
+      tags: getArticleTags(a.id)
+    }));
 
     const history = db.prepare(`
       SELECT h.*, a.title AS article_title
       FROM article_history h
       JOIN articles a ON a.id = h.article_id
-      WHERE a.author_id = ?
+      WHERE a.author_id = ? AND a.deleted_at IS NULL
       ORDER BY h.created_at DESC
-      LIMIT 30
+      LIMIT 40
     `).all(user.id);
 
     return sendJson(res, 200, { articles, history });
+  }
+
+  if (method === 'GET' && pathname.match(/^\/api\/contributor\/preview\/\d+$/)) {
+    const articleId = parseInt(pathname.split('/')[4], 10);
+    const article = db.prepare(`
+      SELECT a.*, c.name AS category_name
+      FROM articles a
+      LEFT JOIN categories c ON c.slug = a.category_slug
+      WHERE a.id = ? AND a.author_id = ? AND a.deleted_at IS NULL
+    `).get(articleId, user.id);
+    if (!article) return sendJson(res, 404, { error: 'Article not found.' });
+    const { sanitizedHtml } = sanitizeArticleHtml(article.content_html, false, env.BASE_URL);
+    return sendJson(res, 200, {
+      article: {
+        ...article,
+        content_html: sanitizedHtml,
+        faqs: JSON.parse(article.faqs_json || '[]'),
+        tags: getArticleTags(article.id)
+      }
+    }, { 'X-Robots-Tag': 'noindex, nofollow' });
   }
 
   if (method === 'POST' && pathname === '/api/contributor/articles') {
@@ -820,6 +1042,7 @@ async function handleRequest(req, res) {
       : [];
     const metaTitle = String(body.meta_title || '').trim();
     const metaDescription = String(body.meta_description || '').trim();
+    const metaKeywords = String(body.meta_keywords || '').trim();
     const canonicalUrl = String(body.canonical_url || '').trim();
     const customSlug = String(body.slug || '').trim();
     const submitAction = body.action === 'submit' ? 'pending_review' : 'draft';
@@ -845,7 +1068,6 @@ async function handleRequest(req, res) {
       }
     }
 
-    // Server strictly enforces nofollow by default; contributors can NEVER enable DoFollow
     const { sanitizedHtml, externalLinks } = sanitizeArticleHtml(rawContent, false, env.BASE_URL);
     const linkCount = externalLinks.length;
     const feeUsd = requestDoFollow ? Math.max(1, linkCount) * 10 : 0;
@@ -855,11 +1077,11 @@ async function handleRequest(req, res) {
     const ins = db.prepare(`
       INSERT INTO articles (
         slug, title, category_slug, excerpt, content_html, featured_image,
-        image_alt, image_caption, faqs_json, meta_title, meta_description, canonical_url,
+        image_alt, image_caption, faqs_json, meta_title, meta_description, meta_keywords, canonical_url,
         author_id, author_name, author_email, status,
         dofollow_requested, dofollow_approved, dofollow_link_count, dofollow_fee_usd,
         external_links_json, read_time_min
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)
     `).run(
       slug,
       title,
@@ -872,6 +1094,7 @@ async function handleRequest(req, res) {
       JSON.stringify(faqs),
       metaTitle,
       metaDescription,
+      metaKeywords,
       canonicalUrl,
       user.id,
       user.full_name,
@@ -885,6 +1108,9 @@ async function handleRequest(req, res) {
     );
 
     const articleId = Number(ins.lastInsertRowid);
+    syncArticleTags(articleId, body.tags);
+    syncArticleFaqs(articleId, faqs);
+    recordRevision(articleId, user.id, title, excerpt, sanitizedHtml, submitAction === 'pending_review' ? 'Initial submission' : 'Initial draft');
     recordHistory(
       articleId,
       user.id,
@@ -895,18 +1121,19 @@ async function handleRequest(req, res) {
 
     return sendJson(res, 201, {
       message: submitAction === 'pending_review' ? 'Article submitted for editorial review!' : 'Draft saved.',
-      articleId
+      articleId,
+      slug
     });
   }
 
   if (method === 'PUT' && pathname.startsWith('/api/contributor/articles/')) {
     const articleId = parseInt(pathname.replace('/api/contributor/articles/', ''), 10);
-    const existing = db.prepare('SELECT * FROM articles WHERE id = ? AND author_id = ?').get(articleId, user.id);
+    const existing = db.prepare('SELECT * FROM articles WHERE id = ? AND author_id = ? AND deleted_at IS NULL').get(articleId, user.id);
     if (!existing) {
       return sendJson(res, 404, { error: 'Article not found.' });
     }
-    if (existing.status === 'published') {
-      return sendJson(res, 403, { error: 'Published articles cannot be edited directly by contributors.' });
+    if (existing.status === 'published' || existing.status === 'approved') {
+      return sendJson(res, 403, { error: 'Published or approved articles cannot be edited directly by contributors.' });
     }
 
     const body = await readJsonBody(req);
@@ -922,12 +1149,15 @@ async function handleRequest(req, res) {
       : JSON.parse(existing.faqs_json || '[]');
     const metaTitle = String(body.meta_title !== undefined ? body.meta_title : existing.meta_title).trim();
     const metaDescription = String(body.meta_description !== undefined ? body.meta_description : existing.meta_description).trim();
+    const metaKeywords = String(body.meta_keywords !== undefined ? body.meta_keywords : (existing.meta_keywords || '')).trim();
     const canonicalUrl = String(body.canonical_url !== undefined ? body.canonical_url : existing.canonical_url).trim();
-    const nextStatus = body.action === 'submit' ? 'pending_review' : 'draft';
+    const nextStatus = body.action === 'submit'
+      ? (existing.status === 'revision_requested' ? 'resubmitted' : 'pending_review')
+      : 'draft';
     const requestDoFollow = body.dofollow_requested ? 1 : 0;
 
     const plainWords = rawContent.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
-    if (nextStatus === 'pending_review') {
+    if (nextStatus === 'pending_review' || nextStatus === 'resubmitted') {
       if (!body.original_confirmed) {
         return sendJson(res, 400, { error: 'Please confirm that this article is your original work.' });
       }
@@ -942,21 +1172,24 @@ async function handleRequest(req, res) {
       }
     }
 
-    // Server strictly enforces nofollow; dofollow_approved remains 0
     const { sanitizedHtml, externalLinks } = sanitizeArticleHtml(rawContent, false, env.BASE_URL);
     const linkCount = externalLinks.length;
     const feeUsd = requestDoFollow ? Math.max(1, linkCount) * 10 : 0;
     const readTime = estimateReadTime(sanitizedHtml);
+    const nextSlug = body.slug && String(body.slug).trim() !== existing.slug
+      ? uniqueSlug(String(body.slug).trim(), articleId)
+      : existing.slug;
 
     db.prepare(`
       UPDATE articles
-      SET title = ?, category_slug = ?, excerpt = ?, content_html = ?, featured_image = ?,
-          image_alt = ?, image_caption = ?, faqs_json = ?, meta_title = ?, meta_description = ?, canonical_url = ?,
+      SET slug = ?, title = ?, category_slug = ?, excerpt = ?, content_html = ?, featured_image = ?,
+          image_alt = ?, image_caption = ?, faqs_json = ?, meta_title = ?, meta_description = ?, meta_keywords = ?, canonical_url = ?,
           status = ?, dofollow_requested = ?, dofollow_approved = 0,
           dofollow_link_count = ?, dofollow_fee_usd = ?, external_links_json = ?,
           read_time_min = ?, updated_at = datetime('now')
       WHERE id = ? AND author_id = ?
     `).run(
+      nextSlug,
       title,
       categorySlug,
       excerpt,
@@ -967,6 +1200,7 @@ async function handleRequest(req, res) {
       JSON.stringify(faqs),
       metaTitle,
       metaDescription,
+      metaKeywords,
       canonicalUrl,
       nextStatus,
       requestDoFollow,
@@ -978,16 +1212,33 @@ async function handleRequest(req, res) {
       user.id
     );
 
+    if (body.tags !== undefined) {
+      syncArticleTags(articleId, body.tags);
+    }
+    syncArticleFaqs(articleId, faqs);
+    recordRevision(articleId, user.id, title, excerpt, sanitizedHtml, nextStatus === 'resubmitted' ? 'Resubmitted after revision' : 'Updated draft');
     recordHistory(
       articleId,
       user.id,
       'contributor',
-      nextStatus === 'pending_review' ? 'Resubmitted for review' : 'Updated draft'
+      nextStatus === 'resubmitted' ? 'Resubmitted after revision' : (nextStatus === 'pending_review' ? 'Submitted for review' : 'Updated draft')
     );
 
     return sendJson(res, 200, {
-      message: nextStatus === 'pending_review' ? 'Article submitted for review!' : 'Draft updated.'
+      message: nextStatus === 'draft' ? 'Draft updated.' : 'Article submitted for review!',
+      slug: nextSlug
     });
+  }
+
+  if (method === 'DELETE' && pathname.startsWith('/api/contributor/articles/')) {
+    const articleId = parseInt(pathname.replace('/api/contributor/articles/', ''), 10);
+    const existing = db.prepare('SELECT id, status FROM articles WHERE id = ? AND author_id = ? AND deleted_at IS NULL').get(articleId, user.id);
+    if (!existing) return sendJson(res, 404, { error: 'Article not found.' });
+    if (existing.status === 'published') {
+      return sendJson(res, 403, { error: 'Published articles can only be removed by Super Admin.' });
+    }
+    db.prepare("UPDATE articles SET deleted_at = datetime('now') WHERE id = ? AND author_id = ?").run(articleId, user.id);
+    return sendJson(res, 200, { message: 'Article deleted.' });
   }
 
   // =========================================================================
@@ -1007,19 +1258,23 @@ async function handleRequest(req, res) {
       SELECT a.*, c.name AS category_name
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
+      WHERE a.deleted_at IS NULL
       ORDER BY a.created_at DESC
-    `).all();
+    `).all().map((a) => ({
+      ...a,
+      tags: getArticleTags(a.id)
+    }));
 
-    const dailyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE date(created_at) = date('now')").get().cnt;
-    const weeklyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE created_at >= datetime('now', '-7 days')").get().cnt;
-    const monthlyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE created_at >= datetime('now', '-30 days')").get().cnt;
+    const dailyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE deleted_at IS NULL AND date(created_at) = date('now')").get().cnt;
+    const weeklyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE deleted_at IS NULL AND created_at >= datetime('now', '-7 days')").get().cnt;
+    const monthlyCount = db.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE deleted_at IS NULL AND created_at >= datetime('now', '-30 days')").get().cnt;
 
     const contributors = db.prepare(`
-      SELECT u.id, u.full_name, u.email, u.role, u.email_verified, u.status, u.avatar_url, u.created_at,
+      SELECT u.id, u.full_name, u.username, u.email, u.role, u.email_verified, u.status, u.avatar_url, u.bio, u.website_url, u.created_at,
              COUNT(a.id) AS article_count
       FROM users u
-      LEFT JOIN articles a ON a.author_id = u.id
-      WHERE u.role = 'contributor'
+      LEFT JOIN articles a ON a.author_id = u.id AND a.deleted_at IS NULL
+      WHERE u.deleted_at IS NULL
       GROUP BY u.id
       ORDER BY u.created_at DESC
     `).all();
@@ -1027,12 +1282,22 @@ async function handleRequest(req, res) {
     const categories = db.prepare(`
       SELECT c.*, COUNT(a.id) AS article_count
       FROM categories c
-      LEFT JOIN articles a ON a.category_slug = c.slug
+      LEFT JOIN articles a ON a.category_slug = c.slug AND a.deleted_at IS NULL
       GROUP BY c.id
       ORDER BY c.id ASC
     `).all();
 
-    const messages = db.prepare('SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 50').all();
+    const tags = db.prepare(`
+      SELECT t.*, COUNT(at.article_id) AS article_count
+      FROM tags t
+      LEFT JOIN article_tags at ON at.tag_id = t.id
+      GROUP BY t.id
+      ORDER BY t.name ASC
+    `).all();
+
+    const messages = db.prepare('SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 100').all();
+    const subscribers = db.prepare('SELECT * FROM newsletter_subscribers ORDER BY created_at DESC LIMIT 200').all();
+    const redirects = db.prepare('SELECT * FROM redirects ORDER BY created_at DESC LIMIT 100').all();
 
     const dofollowLogs = db.prepare(`
       SELECT h.notes AS url, h.created_at, a.title AS article_title
@@ -1047,9 +1312,60 @@ async function handleRequest(req, res) {
       articles,
       contributors,
       categories,
+      tags,
       messages,
+      subscribers,
+      redirects,
       dofollowLogs
     });
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/articles') {
+    const body = await readJsonBody(req);
+    const title = String(body.title || '').trim();
+    const categorySlug = String(body.category_slug || 'technology').trim();
+    const excerpt = String(body.excerpt || '').trim();
+    const rawContent = String(body.content_html || '').trim();
+    const featuredImage = String(body.featured_image || '').trim();
+    const imageAlt = String(body.image_alt || '').trim();
+    const imageCaption = String(body.image_caption || '').trim();
+    const faqs = Array.isArray(body.faqs)
+      ? body.faqs.filter((f) => f && String(f.question || '').trim() && String(f.answer || '').trim())
+      : [];
+    const metaTitle = String(body.meta_title || '').trim();
+    const metaDescription = String(body.meta_description || '').trim();
+    const metaKeywords = String(body.meta_keywords || '').trim();
+    const canonicalUrl = String(body.canonical_url || '').trim();
+    const customSlug = String(body.slug || '').trim();
+    const status = ['draft', 'published', 'approved', 'pending_review'].includes(body.status) ? body.status : 'published';
+    const isFeatured = body.is_featured ? 1 : 0;
+
+    if (title.length < 5) return sendJson(res, 400, { error: 'Article title must be at least 5 characters.' });
+
+    const { sanitizedHtml, externalLinks } = sanitizeArticleHtml(rawContent, Boolean(body.dofollow_approved), env.BASE_URL);
+    const slug = uniqueSlug(customSlug || title);
+    const readTime = estimateReadTime(sanitizedHtml);
+    const publishedAt = status === 'published' ? new Date().toISOString() : null;
+
+    const ins = db.prepare(`
+      INSERT INTO articles (
+        slug, title, category_slug, excerpt, content_html, featured_image,
+        image_alt, image_caption, faqs_json, meta_title, meta_description, meta_keywords, canonical_url,
+        author_id, author_name, author_email, status, dofollow_approved,
+        dofollow_link_count, external_links_json, read_time_min, is_featured, published_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      slug, title, categorySlug, excerpt, sanitizedHtml, featuredImage,
+      imageAlt, imageCaption, JSON.stringify(faqs), metaTitle, metaDescription, metaKeywords, canonicalUrl,
+      user.id, user.full_name, user.email, status, body.dofollow_approved ? 1 : 0,
+      externalLinks.length, JSON.stringify(externalLinks), readTime, isFeatured, publishedAt
+    );
+
+    const articleId = Number(ins.lastInsertRowid);
+    syncArticleTags(articleId, body.tags);
+    syncArticleFaqs(articleId, faqs);
+    recordHistory(articleId, user.id, 'super_admin', `Created article (${status})`);
+    return sendJson(res, 201, { message: `Article ${status === 'published' ? 'published' : 'created'}!`, articleId, slug });
   }
 
   if (method === 'GET' && pathname.match(/^\/api\/admin\/articles\/\d+$/)) {
@@ -1058,11 +1374,20 @@ async function handleRequest(req, res) {
       SELECT a.*, c.name AS category_name
       FROM articles a
       LEFT JOIN categories c ON c.slug = a.category_slug
-      WHERE a.id = ?
+      WHERE a.id = ? AND a.deleted_at IS NULL
     `).get(articleId);
     if (!article) return sendJson(res, 404, { error: 'Article not found.' });
     const history = db.prepare('SELECT * FROM article_history WHERE article_id = ? ORDER BY created_at DESC').all(articleId);
-    return sendJson(res, 200, { article, history });
+    return sendJson(res, 200, { article: { ...article, tags: getArticleTags(articleId) }, history });
+  }
+
+  if (method === 'DELETE' && pathname.match(/^\/api\/admin\/articles\/\d+$/)) {
+    const articleId = parseInt(pathname.split('/')[4], 10);
+    const existing = db.prepare('SELECT id FROM articles WHERE id = ? AND deleted_at IS NULL').get(articleId);
+    if (!existing) return sendJson(res, 404, { error: 'Article not found.' });
+    db.prepare("UPDATE articles SET deleted_at = datetime('now'), status = 'draft' WHERE id = ?").run(articleId);
+    recordHistory(articleId, user.id, 'super_admin', 'Deleted article');
+    return sendJson(res, 200, { message: 'Article deleted.' });
   }
 
   if (method === 'POST' && pathname === '/api/admin/dofollow-by-url') {
@@ -1072,7 +1397,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 400, { error: 'Please enter a valid external website URL (starting with http:// or https://).' });
     }
 
-    const candidates = db.prepare("SELECT * FROM articles WHERE status != 'draft'").all();
+    const candidates = db.prepare("SELECT * FROM articles WHERE status != 'draft' AND deleted_at IS NULL").all();
     let updatedCount = 0;
 
     for (const art of candidates) {
@@ -1107,39 +1432,58 @@ async function handleRequest(req, res) {
 
   if (method === 'POST' && pathname.match(/^\/api\/admin\/articles\/\d+\/review$/)) {
     const articleId = parseInt(pathname.split('/')[4], 10);
-    const article = db.prepare('SELECT * FROM articles WHERE id = ?').get(articleId);
+    const article = db.prepare('SELECT * FROM articles WHERE id = ? AND deleted_at IS NULL').get(articleId);
     if (!article) return sendJson(res, 404, { error: 'Article not found.' });
 
     const body = await readJsonBody(req);
-    const allowedStatuses = ['approved', 'rejected', 'published', 'pending_review', 'draft'];
+    const allowedStatuses = ['approved', 'rejected', 'published', 'pending_review', 'under_review', 'revision_requested', 'resubmitted', 'draft'];
     const nextStatus = allowedStatuses.includes(body.status) ? body.status : article.status;
     const feedback = body.feedback !== undefined ? String(body.feedback).trim() : article.admin_feedback;
     const title = body.title ? String(body.title).trim() : article.title;
-    const excerpt = body.excerpt ? String(body.excerpt).trim() : article.excerpt;
+    const excerpt = body.excerpt !== undefined ? String(body.excerpt).trim() : article.excerpt;
     const categorySlug = body.category_slug ? String(body.category_slug).trim() : article.category_slug;
+    const metaTitle = body.meta_title !== undefined ? String(body.meta_title).trim() : article.meta_title;
+    const metaDescription = body.meta_description !== undefined ? String(body.meta_description).trim() : article.meta_description;
+    const metaKeywords = body.meta_keywords !== undefined ? String(body.meta_keywords).trim() : (article.meta_keywords || '');
+    const canonicalUrl = body.canonical_url !== undefined ? String(body.canonical_url).trim() : article.canonical_url;
     const isFeatured = body.is_featured !== undefined ? (body.is_featured ? 1 : 0) : article.is_featured;
     const publishedAt = nextStatus === 'published' ? (article.published_at || new Date().toISOString()) : article.published_at;
 
+    let nextSlug = article.slug;
+    if (body.slug && String(body.slug).trim() !== article.slug) {
+      nextSlug = uniqueSlug(String(body.slug).trim(), articleId);
+      if (article.status === 'published' || nextStatus === 'published') {
+        db.prepare('INSERT OR REPLACE INTO redirects (from_path, to_path, status_code) VALUES (?, ?, 301)')
+          .run(`/blog/${article.slug}`, `/blog/${nextSlug}/`);
+      }
+    }
+
     db.prepare(`
       UPDATE articles
-      SET status = ?, admin_feedback = ?, title = ?, excerpt = ?, category_slug = ?,
+      SET slug = ?, status = ?, admin_feedback = ?, title = ?, excerpt = ?, category_slug = ?,
+          meta_title = ?, meta_description = ?, meta_keywords = ?, canonical_url = ?,
           is_featured = ?, published_at = ?, updated_at = datetime('now')
       WHERE id = ?
-    `).run(nextStatus, feedback, title, excerpt, categorySlug, isFeatured, publishedAt, articleId);
+    `).run(nextSlug, nextStatus, feedback, title, excerpt, categorySlug, metaTitle, metaDescription, metaKeywords, canonicalUrl, isFeatured, publishedAt, articleId);
 
+    if (body.tags !== undefined) {
+      syncArticleTags(articleId, body.tags);
+    }
+    if (feedback) {
+      db.prepare('INSERT INTO editorial_notes (article_id, author_id, note) VALUES (?, ?, ?)').run(articleId, user.id, feedback);
+    }
     recordHistory(articleId, user.id, 'super_admin', `Status changed to ${nextStatus}`, feedback);
-    return sendJson(res, 200, { message: `Article updated to ${nextStatus}.` });
+    return sendJson(res, 200, { message: `Article updated to ${nextStatus}.`, slug: nextSlug });
   }
 
   if (method === 'POST' && pathname.match(/^\/api\/admin\/articles\/\d+\/dofollow$/)) {
     const articleId = parseInt(pathname.split('/')[4], 10);
-    const article = db.prepare('SELECT * FROM articles WHERE id = ?').get(articleId);
+    const article = db.prepare('SELECT * FROM articles WHERE id = ? AND deleted_at IS NULL').get(articleId);
     if (!article) return sendJson(res, 404, { error: 'Article not found.' });
 
     const body = await readJsonBody(req);
     const approve = Boolean(body.approve);
 
-    // Re-sanitize HTML on the server with the updated DoFollow permission
     const { sanitizedHtml } = sanitizeArticleHtml(article.content_html, approve, env.BASE_URL);
 
     db.prepare(`
@@ -1165,7 +1509,7 @@ async function handleRequest(req, res) {
     const name = String(body.name || '').trim();
     const description = String(body.description || '').trim();
     if (!name) return sendJson(res, 400, { error: 'Category name is required.' });
-    const slug = slugify(name);
+    const slug = slugify(body.slug || name);
     db.prepare('INSERT OR IGNORE INTO categories (slug, name, description) VALUES (?, ?, ?)').run(slug, name, description);
     return sendJson(res, 201, { message: 'Category added.', slug });
   }
@@ -1184,12 +1528,54 @@ async function handleRequest(req, res) {
     const catId = parseInt(pathname.split('/')[4], 10);
     const cat = db.prepare('SELECT slug FROM categories WHERE id = ?').get(catId);
     if (!cat) return sendJson(res, 404, { error: 'Category not found.' });
-    const used = db.prepare('SELECT COUNT(*) AS cnt FROM articles WHERE category_slug = ?').get(cat.slug).cnt;
+    const used = db.prepare('SELECT COUNT(*) AS cnt FROM articles WHERE category_slug = ? AND deleted_at IS NULL').get(cat.slug).cnt;
     if (used > 0) {
       return sendJson(res, 400, { error: `Cannot delete category with ${used} existing article(s).` });
     }
     db.prepare('DELETE FROM categories WHERE id = ?').run(catId);
     return sendJson(res, 200, { message: 'Category deleted.' });
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/contributors') {
+    const body = await readJsonBody(req);
+    const fullName = String(body.full_name || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
+    const role = body.role === 'super_admin' ? 'super_admin' : 'contributor';
+    if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
+      return sendJson(res, 400, { error: 'Valid name, email, and password (min 8 chars) are required.' });
+    }
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    if (existing) return sendJson(res, 409, { error: 'An account with this email already exists.' });
+    const uname = slugify(fullName) + '-' + crypto.randomInt(100, 999);
+    const ins = db.prepare(
+      `INSERT INTO users (full_name, username, email, password_hash, role, email_verified, status)
+       VALUES (?, ?, ?, ?, ?, 1, 'active')`
+    ).run(fullName, uname, email, hashPassword(password), role);
+    return sendJson(res, 201, { message: 'User created successfully.', userId: Number(ins.lastInsertRowid) });
+  }
+
+  if (method === 'PUT' && pathname.match(/^\/api\/admin\/contributors\/\d+$/)) {
+    const targetId = parseInt(pathname.split('/')[4], 10);
+    const target = db.prepare('SELECT * FROM users WHERE id = ? AND deleted_at IS NULL').get(targetId);
+    if (!target) return sendJson(res, 404, { error: 'User not found.' });
+    const body = await readJsonBody(req);
+    const fullName = String(body.full_name || target.full_name).trim();
+    const role = body.role === 'super_admin' ? 'super_admin' : (body.role === 'contributor' ? 'contributor' : target.role);
+    const status = body.status === 'suspended' ? 'suspended' : (body.status === 'active' ? 'active' : target.status);
+    const bio = body.bio !== undefined ? String(body.bio).trim() : (target.bio || '');
+    db.prepare('UPDATE users SET full_name = ?, role = ?, status = ?, bio = ? WHERE id = ?').run(fullName, role, status, bio, targetId);
+    return sendJson(res, 200, { message: 'User updated successfully.' });
+  }
+
+  if (method === 'DELETE' && pathname.match(/^\/api\/admin\/contributors\/\d+$/)) {
+    const targetId = parseInt(pathname.split('/')[4], 10);
+    if (targetId === user.id) return sendJson(res, 400, { error: 'You cannot delete your own Super Admin account.' });
+    const target = db.prepare('SELECT id FROM users WHERE id = ? AND deleted_at IS NULL').get(targetId);
+    if (!target) return sendJson(res, 404, { error: 'User not found.' });
+    db.prepare("UPDATE users SET deleted_at = datetime('now'), status = 'suspended' WHERE id = ?").run(targetId);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(targetId);
+    return sendJson(res, 200, { message: 'User account safely deleted.' });
   }
 
   if (method === 'POST' && pathname.match(/^\/api\/admin\/contributors\/\d+\/status$/)) {
@@ -1200,10 +1586,52 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { message: `Contributor account ${nextStatus}.` });
   }
 
+  if (method === 'POST' && pathname === '/api/admin/tags') {
+    const body = await readJsonBody(req);
+    const name = String(body.name || '').trim();
+    if (!name) return sendJson(res, 400, { error: 'Tag name is required.' });
+    const slug = slugify(name);
+    db.prepare('INSERT OR IGNORE INTO tags (slug, name) VALUES (?, ?)').run(slug, name);
+    return sendJson(res, 201, { message: 'Tag added.', slug });
+  }
+
+  if (method === 'DELETE' && pathname.match(/^\/api\/admin\/tags\/\d+$/)) {
+    const tagId = parseInt(pathname.split('/')[4], 10);
+    db.prepare('DELETE FROM tags WHERE id = ?').run(tagId);
+    return sendJson(res, 200, { message: 'Tag deleted.' });
+  }
+
+  if (method === 'DELETE' && pathname.match(/^\/api\/admin\/newsletter\/\d+$/)) {
+    const subId = parseInt(pathname.split('/')[4], 10);
+    db.prepare('DELETE FROM newsletter_subscribers WHERE id = ?').run(subId);
+    return sendJson(res, 200, { message: 'Subscriber removed.' });
+  }
+
+  if (method === 'DELETE' && pathname.match(/^\/api\/admin\/contact\/\d+$/)) {
+    const msgId = parseInt(pathname.split('/')[4], 10);
+    db.prepare('DELETE FROM contact_messages WHERE id = ?').run(msgId);
+    return sendJson(res, 200, { message: 'Message deleted.' });
+  }
+
   if (method === 'GET' && pathname.match(/^\/api\/admin\/articles\/\d+\/history$/)) {
     const articleId = parseInt(pathname.split('/')[4], 10);
     const history = db.prepare('SELECT * FROM article_history WHERE article_id = ? ORDER BY created_at DESC').all(articleId);
     return sendJson(res, 200, { history });
+  }
+
+  // =========================================================================
+  // 5b. Clean SEO-Friendly Public Page Routes
+  // =========================================================================
+  if (method === 'GET' && (pathname === '/blog' || pathname === '/blog/')) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'category.html'));
+  }
+
+  if (method === 'GET' && pathname.startsWith('/category/')) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'category.html'));
+  }
+
+  if (method === 'GET' && pathname.startsWith('/tag/')) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'category.html'));
   }
 
   if (method === 'GET' && pathname.startsWith('/author/')) {
@@ -1211,11 +1639,36 @@ async function handleRequest(req, res) {
   }
 
   if (method === 'GET' && pathname.startsWith('/blog/') && pathname.length > 6) {
+    const slug = pathname.replace('/blog/', '').replace(/\/+$/, '').trim();
+    const exists = db.prepare("SELECT id FROM articles WHERE slug = ? AND status = 'published' AND deleted_at IS NULL").get(slug);
+    if (!exists) {
+      return serve404(res);
+    }
     return serveStaticFile(res, path.join(ROOT_DIR, 'post.html'));
   }
 
   if (method === 'GET' && pathname === '/post.html' && reqUrl.searchParams.get('slug')) {
-    return redirect(res, `/blog/${encodeURIComponent(reqUrl.searchParams.get('slug'))}`);
+    return redirect(res, `/blog/${encodeURIComponent(reqUrl.searchParams.get('slug'))}/`);
+  }
+
+  if (method === 'GET' && (pathname === '/about-us' || pathname === '/about-us/')) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'about.html'));
+  }
+
+  if (method === 'GET' && (pathname === '/contact-us' || pathname === '/contact-us/')) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'contact.html'));
+  }
+
+  if (
+    method === 'GET' &&
+    [
+      '/login', '/login/',
+      '/super-admin/login', '/super-admin/login/',
+      '/contributor/login', '/contributor/login/',
+      '/contributor/register', '/contributor/register/'
+    ].includes(pathname)
+  ) {
+    return serveStaticFile(res, path.join(ROOT_DIR, 'sign-in.html'), { 'X-Robots-Tag': 'noindex, follow' });
   }
 
   // =========================================================================

@@ -6,21 +6,22 @@
   <title>Author Profile — ReadMint</title>
   <meta name="description" content="View contributor profile, bio, and published articles on ReadMint." />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://readmint-blog.vercel.app/" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
-<body>
+<body id="top">
   <header class="site-header">
     <div class="header-top">
       <div class="container header-top-inner">
-        <a href="/index.html" class="brand-logo" aria-label="ReadMint Home">
+        <a href="/" class="brand-logo" aria-label="ReadMint Home">
           <span>Read</span><span class="brand-badge">Mint</span>
         </a>
         <div class="header-actions">
-          <a href="/sign-in.html" class="signin-link">Sign in</a>
+          <a href="/login/" class="signin-link">Login / Register</a>
           <a href="/write-for-us.html" class="btn btn-primary btn-sm">Write for Us</a>
           <button class="mobile-menu-toggle" type="button" aria-expanded="false" data-menu-toggle>Menu</button>
         </div>
@@ -29,38 +30,80 @@
     <nav class="header-nav" aria-label="Primary Navigation">
       <div class="container header-nav-inner" data-nav-container>
         <ul class="nav-primary">
-          <li><a href="/index.html">Home</a></li>
-          <li><a href="/category.html?cat=technology">Technology</a></li>
-          <li><a href="/category.html?cat=education">Education</a></li>
-          <li><a href="/category.html?cat=business">Business</a></li>
-          <li><a href="/category.html?cat=digital-marketing">Digital Marketing</a></li>
-          <li><a href="/category.html?cat=gaming">Gaming</a></li>
-          <li><a href="/category.html?cat=ai">Software &amp; AI</a></li>
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog/">Latest Articles</a></li>
+          <li><a href="/category/technology/">Technology</a></li>
+          <li><a href="/category/business-entrepreneurship/">Business</a></li>
+          <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
+          <li><a href="/category/education/">Education</a></li>
         </ul>
         <ul class="nav-utility">
-          <li><a href="/about.html">About Us</a></li>
+          <li><a href="/about-us/">About Us</a></li>
           <li><a href="/write-for-us.html">Write for Us</a></li>
-          <li><a href="/contact.html">Contact Us</a></li>
+          <li><a href="/contact-us/">Contact Us</a></li>
         </ul>
       </div>
     </nav>
   </header>
 
-  <main class="editorial-page">
-    <div class="container" data-author-profile-container>
-      <p style="color:var(--ink-secondary);">Loading author profile...</p>
+  <main class="magazine-main-layout">
+    <div class="container magazine-columns">
+      <div data-author-profile-container style="min-width:0;">
+        <p style="color:var(--ink-secondary);">Loading author profile...</p>
+      </div>
+
+      <aside class="magazine-sidebar" aria-label="Author Sidebar">
+        <div class="sidebar-widget">
+          <h2 class="sidebar-widget-title">Recent Articles</h2>
+          <div class="sidebar-post-list" data-sidebar-recent></div>
+        </div>
+        <div class="sidebar-widget">
+          <h2 class="sidebar-widget-title">Categories</h2>
+          <ul class="sidebar-cat-list" data-sidebar-categories></ul>
+        </div>
+      </aside>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-bottom" style="padding-top:0;">
-        <span>&copy; 2026 ReadMint. All rights reserved.</span>
-        <span>
-          <a href="tel:+916385531290">+91 6385531290</a> &middot;
-          <a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a>
-        </span>
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="brand-logo brand-logo--light"><span>Read</span><span class="brand-badge">Mint</span></a>
+          <p class="footer-desc">Independent multi-category publication delivering practical insights across Technology, AI, Software, Business, Digital Marketing, Education, and Gaming.</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Categories</h3>
+          <ul class="footer-links">
+            <li><a href="/category/technology/">Technology</a></li>
+            <li><a href="/category/artificial-intelligence/">Artificial Intelligence</a></li>
+            <li><a href="/category/business-entrepreneurship/">Business &amp; Entrepreneurship</a></li>
+            <li><a href="/category/digital-marketing/">Digital Marketing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Publication</h3>
+          <ul class="footer-links">
+            <li><a href="/about-us/">About Us</a></li>
+            <li><a href="/write-for-us.html">Write for Us</a></li>
+            <li><a href="/contact-us/">Contact Us</a></li>
+            <li><a href="/privacy-policy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms and Conditions</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-links">
+            <li><a href="tel:+916385531290">+91 6385531290</a></li>
+            <li><a href="mailto:offldinesh28@gmail.com">offldinesh28@gmail.com</a></li>
+          </ul>
+        </div>
       </div>
+      <div class="footer-bottom">
+        <span>&copy; 2027 ReadMint. All rights reserved.</span>
+        <span><a href="#top" class="footer-back-top">Back to top &uarr;</a></span>
+      </div>
+      <div class="footer-watermark" aria-hidden="true">ReadMint</div>
     </div>
   </footer>
 
@@ -73,61 +116,85 @@
       if (!username && window.location.pathname.startsWith('/author/')) {
         username = window.location.pathname.replace('/author/', '').replace(/\/+$/, '');
       }
+      let currentPage = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
 
       if (!username) {
-        container.innerHTML = '<h1>Author not found</h1><p><a href="/index.html">Return to Home</a></p>';
+        container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--brand-blue);">Return to Home</a></p>';
         return;
       }
 
-      try {
-        const { author, articles } = await apiFetch(`/api/authors/${encodeURIComponent(username)}`);
-        document.title = `${author.full_name} (@${author.username}) — ReadMint`;
-        const initials = author.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-        const avatarHtml = author.avatar_url
-          ? `<img src="${escapeHtml(author.avatar_url)}" alt="${escapeHtml(author.full_name)}" style="width:84px; height:84px; border-radius:50%; object-fit:cover; flex-shrink:0;" />`
-          : `<div class="author-avatar" style="width:84px; height:84px; font-size:1.5rem;">${escapeHtml(initials)}</div>`;
+      async function loadAuthor() {
+        try {
+          const { author, articles, total, page, totalPages } = await apiFetch(`/api/authors/${encodeURIComponent(username)}?page=${currentPage}&limit=9`);
+          const canonical = `${window.location.origin}/author/${encodeURIComponent(author.username)}/`;
+          document.title = `${author.full_name} (@${author.username}) — ReadMint`;
+          const canEl = document.querySelector('link[rel="canonical"]');
+          if (canEl) canEl.setAttribute('href', canonical);
+          const descEl = document.querySelector('meta[name="description"]');
+          if (descEl) descEl.setAttribute('content', author.bio || `Published articles by ${author.full_name} on ReadMint.`);
 
-        const articlesHtml = articles.length
-          ? `<div class="articles-grid">${articles.map((a) => {
-              const thumb = a.featured_image || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80';
-              const dateStr = new Date(a.published_at || a.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-              return `
-                <article class="article-card">
-                  <a href="/blog/${encodeURIComponent(a.slug)}" class="article-card-thumb">
-                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(a.title)}" loading="lazy" />
-                  </a>
-                  <div class="article-card-body">
-                    <span class="article-cat-tag">${escapeHtml(a.category_name || a.category_slug)}</span>
-                    <h3 class="article-card-title"><a href="/blog/${encodeURIComponent(a.slug)}">${escapeHtml(a.title)}</a></h3>
-                    <p class="article-card-excerpt">${escapeHtml(a.excerpt)}</p>
-                    <div class="article-card-meta"><span>${dateStr}</span><span>${a.read_time_min || 5} min read</span></div>
-                  </div>
-                </article>
-              `;
-            }).join('')}</div>`
-          : '<div class="dash-empty-box">No published articles by this contributor yet.</div>';
+          const initials = author.full_name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+          const avatarHtml = author.avatar_url
+            ? `<img src="${escapeHtml(author.avatar_url)}" alt="${escapeHtml(author.full_name)}" style="width:88px; height:88px; border-radius:50%; object-fit:cover; flex-shrink:0;" />`
+            : `<div class="author-avatar" style="width:88px; height:88px; font-size:1.5rem;">${escapeHtml(initials)}</div>`;
 
-        container.innerHTML = `
-          <section class="dash-card" style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap; margin-bottom:36px;">
-            ${avatarHtml}
-            <div style="flex:1; min-width:240px;">
-              <span class="eyebrow" style="margin-bottom:8px;">@${escapeHtml(author.username)}</span>
-              <h1 class="editorial-title" style="margin-bottom:8px; font-size:2rem;">${escapeHtml(author.full_name)}</h1>
-              <p style="margin:0 0 10px; color:var(--ink-secondary); max-width:680px;">${escapeHtml(author.bio || 'Contributor at ReadMint.')}</p>
-              <div style="font-size:0.85rem; color:var(--ink-muted);">
-                <span>Email: <a href="mailto:${escapeHtml(author.email)}" style="color:var(--brand-blue);">${escapeHtml(author.email)}</a></span>
-                &nbsp;&middot;&nbsp;
-                <span>${articles.length} Published Article${articles.length === 1 ? '' : 's'}</span>
+          const social = author.social_links || {};
+          const socialHtml = [
+            author.website_url ? `<a href="${escapeHtml(author.website_url)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">Website</a>` : '',
+            social.twitter ? `<a href="${escapeHtml(social.twitter)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">X / Twitter</a>` : '',
+            social.linkedin ? `<a href="${escapeHtml(social.linkedin)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">LinkedIn</a>` : '',
+            social.github ? `<a href="${escapeHtml(social.github)}" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-outline btn-sm">GitHub</a>` : ''
+          ].filter(Boolean).join('');
+
+          const articlesHtml = articles.length
+            ? `<div class="articles-grid" style="grid-template-columns:repeat(auto-fill, minmax(250px, 1fr));">${articles.map(renderArticleCardHtml).join('')}</div>`
+            : '<div class="dash-empty-box">No published articles by this contributor yet.</div>';
+
+          let paginationHtml = '';
+          if (totalPages > 1) {
+            paginationHtml = '<div class="pagination-bar">';
+            for (let i = 1; i <= totalPages; i++) {
+              paginationHtml += `<button type="button" class="page-btn ${i === page ? 'active' : ''}" data-author-page="${i}">${i}</button>`;
+            }
+            paginationHtml += '</div>';
+          }
+
+          container.innerHTML = `
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+              <a href="/">Home</a><span>/</span>
+              <span>Authors</span><span>/</span>
+              <span>${escapeHtml(author.full_name)}</span>
+            </nav>
+            <section class="dash-card" style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap; margin-bottom:36px;">
+              ${avatarHtml}
+              <div style="flex:1; min-width:240px;">
+                <span class="eyebrow" style="margin-bottom:8px;">@${escapeHtml(author.username)}</span>
+                <h1 class="editorial-title" style="margin-bottom:8px; font-size:2rem;">${escapeHtml(author.full_name)}</h1>
+                <p style="margin:0 0 12px; color:var(--ink-secondary); max-width:680px;">${escapeHtml(author.bio || 'Contributor at ReadMint.')}</p>
+                <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:12px;">
+                  <span>${total} Published Article${total === 1 ? '' : 's'}</span>
+                </div>
+                ${socialHtml ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">${socialHtml}</div>` : ''}
               </div>
-            </div>
-          </section>
+            </section>
 
-          <h2 class="section-title" style="margin-bottom:20px; font-size:1.45rem;">Articles by ${escapeHtml(author.full_name)}</h2>
-          ${articlesHtml}
-        `;
-      } catch {
-        container.innerHTML = '<h1>Author not found</h1><p><a href="/index.html" style="color:var(--brand-blue); text-decoration:underline;">Return to Home</a></p>';
+            <h2 class="section-title" style="margin-bottom:20px; font-size:1.45rem;">Articles by ${escapeHtml(author.full_name)}</h2>
+            ${articlesHtml}
+            ${paginationHtml}
+          `;
+
+          container.querySelectorAll('[data-author-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              currentPage = parseInt(btn.dataset.authorPage, 10);
+              loadAuthor();
+            });
+          });
+        } catch {
+          container.innerHTML = '<h1>Author not found</h1><p><a href="/" style="color:var(--brand-blue); text-decoration:underline;">Return to Home</a></p>';
+        }
       }
+
+      loadAuthor();
     });
   </script>
 </body>
